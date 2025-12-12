@@ -80,8 +80,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.currentState = stateWaitingSecondValue
 					}
 				} else if m.currentState == stateWaitingSecondValue {
-					// Accept numeric input for second value
-					if isNumeric(char) {
+					// Check for double slash
+					if char == "/" && m.operator == "/" && m.input == "" {
+						m.operator = "//"
+						m.prompt = "//"
+					} else if isNumeric(char) {
+						// Accept numeric input for second value
 						m.input += char
 					}
 				}
@@ -135,6 +139,8 @@ func (m Model) calculate() string {
 		result, err = Multiply(first, second)
 	case "/":
 		result, err = Divide(first, second)
+	case "//":
+		result, err = IntegerDivide(first, second)
 	}
 
 	if err != nil {

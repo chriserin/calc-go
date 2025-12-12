@@ -1,35 +1,35 @@
 Feature: CLI Calculator
 
-  Scenario: Start interactive calculator
+  ✓ Scenario: Start interactive calculator
     Given an installed application calc
     And a user at the command line
     When the user types `calc`
     Then they see a prompt `>`
 
-  Scenario: Enter a value
+  ✓ Scenario: Enter a value
     Given the calculator is running with a prompt `>`
     When the user enters `5` and hits enter
     Then they see the prompt move to the next line
 
-  Scenario: Enter an operator
+  ✓ Scenario: Enter an operator
     Given the calculator is running with a prompt `>`
     And the user has entered a value `5`
     When the user enters `+`
     Then they see the prompt change to `+`
 
-  Scenario: Enter a second value and see result
+  ✓ Scenario: Enter a second value and see result
     Given the calculator is running with a prompt `+`
     And the user has entered `5` and then `+`
     When the user enters `3` and hits enter
     Then they see the result `8` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Exit the calculator
+  ✓ Scenario: Exit the calculator
     Given the calculator is running with a prompt `>` (or any prompt)
     When the user presses Ctrl+C
     Then the calculator exits
 
-  Scenario: Subtract two numbers
+  ✓ Scenario: Subtract two numbers
     Given the calculator is running with a prompt `>`
     And the user has entered `10` and hit enter
     When the user enters `-`
@@ -38,7 +38,7 @@ Feature: CLI Calculator
     Then they see the result `7` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Multiply two numbers
+  ✓ Scenario: Multiply two numbers
     Given the calculator is running with a prompt `>`
     And the user has entered `4` and hit enter
     When the user enters `*`
@@ -47,7 +47,7 @@ Feature: CLI Calculator
     Then they see the result `20` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Floating point division
+  ✓ Scenario: Floating point division
     Given the calculator is running with a prompt `>`
     And the user has entered `10` and hit enter
     When the user enters `/`
@@ -56,7 +56,7 @@ Feature: CLI Calculator
     Then they see the result `2.5` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Integer division
+  ✓ Scenario: Integer division
     Given the calculator is running with a prompt `>`
     And the user has entered `10` and hit enter
     When the user enters `/`

@@ -212,6 +212,48 @@ func performCalculation(t *testing.T, m Model, digits ...string) Model {
 	return m
 }
 
+func TestScenarioIntegerDivision(t *testing.T) {
+	m := New()
+
+	// User enters '10' and hits enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'1'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'0'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// User enters '/'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'/'}})
+	m = updated.(Model)
+
+	// Verify prompt is '/'
+	if m.prompt != "/" {
+		t.Errorf("Expected prompt '/', got: %s", m.prompt)
+	}
+
+	// User enters '/' again
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'/'}})
+	m = updated.(Model)
+
+	// Verify prompt is '//'
+	if m.prompt != "//" {
+		t.Errorf("Expected prompt '//', got: %s", m.prompt)
+	}
+
+	// User enters '3' and hits enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'3'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Result should be 3 (10 // 3 = 3)
+	view := m.View()
+	if !strings.Contains(view, "3") {
+		t.Errorf("Expected result '3', got: %s", view)
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string
