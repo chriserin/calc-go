@@ -22,6 +22,7 @@ type Model struct {
 	currentState state
 	firstValue string
 	operator   string
+	lastResult string
 }
 
 func New() Model {
@@ -60,6 +61,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.input = ""
 				m.firstValue = ""
 				m.operator = ""
+				m.lastResult = result
 				m.currentState = stateWaitingFirstValue
 			}
 			return m, nil
@@ -68,8 +70,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				char := msg.String()
 
 				if m.currentState == stateWaitingFirstValue {
-					// Accept numeric input
-					if isNumeric(char) {
+					// Check if operator entered with lastResult available (chain calculation)
+					if isOperator(char) && m.input == "" && m.lastResult != "" {
+						m.firstValue = m.lastResult
+						m.operator = char
+						m.prompt = char
+						m.currentState = stateWaitingSecondValue
+					} else if isNumeric(char) {
+						// Accept numeric input
 						m.input += char
 					}
 				} else if m.currentState == stateWaitingOperator {

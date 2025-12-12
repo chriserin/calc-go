@@ -254,6 +254,40 @@ func TestScenarioIntegerDivision(t *testing.T) {
 	}
 }
 
+func TestScenarioChainCalculations(t *testing.T) {
+	m := New()
+
+	// First calculation: 5 + 3 = 8
+	m = performCalculation(t, m, "5", "+", "3")
+
+	view := m.View()
+	if !strings.Contains(view, "8") {
+		t.Errorf("Expected result '8', got: %s", view)
+	}
+
+	// Chain calculation: 8 * 2 = 16
+	// User enters '*' without entering a new value
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'*'}})
+	m = updated.(Model)
+
+	// Verify prompt is '*'
+	if m.prompt != "*" {
+		t.Errorf("Expected prompt '*', got: %s", m.prompt)
+	}
+
+	// User enters '2' and hits enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'2'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Result should be 16
+	view = m.View()
+	if !strings.Contains(view, "16") {
+		t.Errorf("Expected result '16', got: %s", view)
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string

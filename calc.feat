@@ -67,7 +67,7 @@ Feature: CLI Calculator
     Then they see the result `3` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Chain calculations using previous result
+  ✓ Scenario: Chain calculations using previous result
     Given the calculator is running with a prompt `>`
     And the user has calculated `5 + 3` with result `8`
     And the prompt shows `>`
