@@ -6,16 +6,28 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
+type state int
+
+const (
+	stateWaitingFirstValue state = iota
+	stateWaitingOperator
+	stateWaitingSecondValue
+)
+
 type Model struct {
-	prompt  string
-	input   string
-	history []string
+	prompt     string
+	input      string
+	history    []string
+	currentState state
+	firstValue string
+	operator   string
 }
 
 func New() Model {
 	return Model{
-		prompt: ">",
-		input:  "",
+		prompt:       ">",
+		input:        "",
+		currentState: stateWaitingFirstValue,
 	}
 }
 
@@ -30,16 +42,35 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "ctrl+c":
 			return m, tea.Quit
 		case "enter":
-			// Move current line to history
-			m.history = append(m.history, m.prompt+" "+m.input)
-			m.input = ""
+			if m.currentState == stateWaitingFirstValue && m.input != "" {
+				// Move to waiting for operator
+				m.history = append(m.history, m.prompt+" "+m.input)
+				m.firstValue = m.input
+				m.input = ""
+				m.currentState = stateWaitingOperator
+			}
 			return m, nil
 		default:
-			// Accept numeric input
 			if len(msg.String()) == 1 {
 				char := msg.String()
-				if isNumeric(char) {
-					m.input += char
+
+				if m.currentState == stateWaitingFirstValue {
+					// Accept numeric input
+					if isNumeric(char) {
+						m.input += char
+					}
+				} else if m.currentState == stateWaitingOperator {
+					// Accept operator
+					if isOperator(char) {
+						m.operator = char
+						m.prompt = char
+						m.currentState = stateWaitingSecondValue
+					}
+				} else if m.currentState == stateWaitingSecondValue {
+					// Accept numeric input for second value
+					if isNumeric(char) {
+						m.input += char
+					}
 				}
 			}
 		}
@@ -64,4 +95,8 @@ func (m Model) View() string {
 
 func isNumeric(s string) bool {
 	return len(s) == 1 && s[0] >= '0' && s[0] <= '9'
+}
+
+func isOperator(s string) bool {
+	return s == "+" || s == "-" || s == "*" || s == "/"
 }
