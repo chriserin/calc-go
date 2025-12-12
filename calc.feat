@@ -77,7 +77,7 @@ Feature: CLI Calculator
     Then they see the result `16` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Change operator before entering second value
+  ✓ Scenario: Change operator before entering second value
     Given the calculator is running with a prompt `>`
     And the user has entered `5` and hit enter
     When the user enters `+`

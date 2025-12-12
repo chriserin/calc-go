@@ -288,6 +288,43 @@ func TestScenarioChainCalculations(t *testing.T) {
 	}
 }
 
+func TestScenarioChangeOperator(t *testing.T) {
+	m := New()
+
+	// User enters '5' and hits enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// User enters '+'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	if m.prompt != "+" {
+		t.Errorf("Expected prompt '+', got: %s", m.prompt)
+	}
+
+	// User changes mind and enters '-'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'-'}})
+	m = updated.(Model)
+
+	if m.prompt != "-" {
+		t.Errorf("Expected prompt changed to '-', got: %s", m.prompt)
+	}
+
+	// User enters '3' and hits enter, result should be 5 - 3 = 2
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'3'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	view := m.View()
+	if !strings.Contains(view, "2") {
+		t.Errorf("Expected result '2', got: %s", view)
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string

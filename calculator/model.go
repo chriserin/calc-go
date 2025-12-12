@@ -92,6 +92,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if char == "/" && m.operator == "/" && m.input == "" {
 						m.operator = "//"
 						m.prompt = "//"
+					} else if isOperator(char) && m.input == "" {
+						// Change operator before entering second value
+						m.operator = char
+						m.prompt = char
 					} else if isNumeric(char) {
 						// Accept numeric input for second value
 						m.input += char
