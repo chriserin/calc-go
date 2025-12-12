@@ -1,0 +1,410 @@
+Feature: CLI Calculator
+
+  Scenario: Start interactive calculator
+    Given an installed application calc
+    And a user at the command line
+    When the user types `calc`
+    Then they see a prompt `>`
+
+  Scenario: Enter a value
+    Given the calculator is running with a prompt `>`
+    When the user enters `5` and hits enter
+    Then they see the prompt move to the next line
+
+  Scenario: Enter an operator
+    Given the calculator is running with a prompt `>`
+    And the user has entered a value `5`
+    When the user enters `+`
+    Then they see the prompt change to `+`
+
+  Scenario: Enter a second value and see result
+    Given the calculator is running with a prompt `+`
+    And the user has entered `5` and then `+`
+    When the user enters `3` and hits enter
+    Then they see the result `8` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Exit the calculator
+    Given the calculator is running with a prompt `>` (or any prompt)
+    When the user presses Ctrl+C
+    Then the calculator exits
+
+  Scenario: Subtract two numbers
+    Given the calculator is running with a prompt `>`
+    And the user has entered `10` and hit enter
+    When the user enters `-`
+    Then they see the prompt change to `-`
+    When the user enters `3` and hits enter
+    Then they see the result `7` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Multiply two numbers
+    Given the calculator is running with a prompt `>`
+    And the user has entered `4` and hit enter
+    When the user enters `*`
+    Then they see the prompt change to `*`
+    When the user enters `5` and hits enter
+    Then they see the result `20` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Floating point division
+    Given the calculator is running with a prompt `>`
+    And the user has entered `10` and hit enter
+    When the user enters `/`
+    Then they see the prompt change to `/`
+    When the user enters `4` and hits enter
+    Then they see the result `2.5` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Integer division
+    Given the calculator is running with a prompt `>`
+    And the user has entered `10` and hit enter
+    When the user enters `/`
+    Then they see the prompt change to `/`
+    When the user enters `/`
+    Then they see the prompt change to `//`
+    When the user enters `3` and hits enter
+    Then they see the result `3` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Chain calculations using previous result
+    Given the calculator is running with a prompt `>`
+    And the user has calculated `5 + 3` with result `8`
+    And the prompt shows `>`
+    When the user enters `*`
+    Then they see the prompt change to `*`
+    When the user enters `2` and hits enter
+    Then they see the result `16` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Change operator before entering second value
+    Given the calculator is running with a prompt `>`
+    And the user has entered `5` and hit enter
+    When the user enters `+`
+    Then they see the prompt change to `+`
+    When the user enters `-` (or any operator)
+    Then they see the prompt change to `-` (or any operator)
+    When the user enters `3` and hits enter
+    Then they see the result `2` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Invalid character at value prompt
+    Given the calculator is running with a prompt `>`
+    When the user enters an invalid character `a`
+    Then the character is not displayed
+    And they see the symbol `x` appear to the right of the prompt
+    And after 2 seconds the symbol disappears
+    And they see the prompt `>`
+
+  Scenario: Invalid character indicator clears on valid input
+    Given the calculator is running with a prompt `>`
+    When the user enters an invalid character `a`
+    Then the character is not displayed
+    And they see the symbol `x` appear to the right of the prompt
+    When the user enters `5` (or any valid character)
+    Then the symbol `x` disappears
+    And they see `5` (or any valid character) displayed
+
+  Scenario: Invalid character at operator prompt
+    Given the calculator is running with a prompt `+`
+    And the user has entered `5` and then `+`
+    When the user enters an invalid character `z`
+    Then they see the invalid character indicator
+
+  Scenario: Division by zero with recovery
+    Given the calculator is running with a prompt `/` (or `//`)
+    And the user has entered `5` and then `/` (or `//`)
+    When the user enters `0` and hits enter
+    Then they see `error` displayed on the same line
+    And the prompt remains `/` (or `//`)
+    When the user enters `3` (or any valid input)
+    Then the `error` disappears
+    And they see `3` (or any valid input) on the line
+    When the user hits enter
+    Then they see the result `1.666...` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Calculate with decimal numbers
+    Given the calculator is running with a prompt `>`
+    When the user enters `5.5` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `+`
+    Then they see the prompt change to `+`
+    When the user enters `2.3` and hits enter
+    Then they see the result `7.8` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Enter a negative number at value prompt
+    Given the calculator is running with a prompt `>`
+    When the user enters `-5` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `+`
+    Then they see the prompt change to `+`
+    When the user enters `3` and hits enter
+    Then they see the result `-2` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Use minus as operator after entering a value
+    Given the calculator is running with a prompt `>`
+    When the user enters `5` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `-`
+    Then they see the prompt change to `-`
+    When the user enters `3` and hits enter
+    Then they see the result `2` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Entering minus at minus operator prompt
+    Given the calculator is running with a prompt `-`
+    When the user enters `-`
+    Then they see that the operator is still `-`
+    And no character has been added to the input
+
+  Scenario: Second decimal point treated as invalid
+    Given the calculator is running with a prompt `>`
+    And the user has entered `5.5`
+    When the user enters `.`
+    Then they see the invalid character indicator
+
+  Scenario: Valid comma as thousand separator
+    Given the calculator is running with a prompt `>`
+    When the user enters `1,000` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `+`
+    Then they see the prompt change to `+`
+    When the user enters `500` and hits enter
+    Then they see the result `1,500` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Invalid comma after decimal point
+    Given the calculator is running with a prompt `>`
+    And the user has entered `5.5`
+    When the user enters `,`
+    Then they see the invalid character indicator
+
+  Scenario: Invalid comma at start of number
+    Given the calculator is running with a prompt `>`
+    When the user enters `,`
+    Then they see the invalid character indicator
+
+  Scenario: Invalid consecutive commas
+    Given the calculator is running with a prompt `>`
+    And the user has entered `1,`
+    When the user enters `,`
+    Then they see the invalid character indicator
+
+  Scenario: Valid second comma after 3 digits
+    Given the calculator is running with a prompt `>`
+    When the user enters `1,000,000` and hits enter
+    Then they see the prompt move to the next line
+
+  Scenario: Invalid second comma with fewer than 3 digits
+    Given the calculator is running with a prompt `>`
+    And the user has entered `1,00`
+    When the user enters `,`
+    Then they see the invalid character indicator
+
+  Scenario: Invalid second comma with more than 3 digits
+    Given the calculator is running with a prompt `>`
+    And the user has entered `1,0000`
+    When the user enters `,`
+    Then they see the invalid character indicator
+
+  Scenario: Backspace deletes characters from input
+    Given the calculator is running with a prompt `>`
+    And the user has entered `123`
+    When the user presses backspace
+    Then they see `12` displayed
+    When the user presses backspace
+    Then they see `1` displayed
+    When the user presses backspace
+    Then they see an empty input at the prompt `>`
+
+  Scenario: Backspace from operator prompt reverts to value prompt
+    Given the calculator is running with a prompt `+`
+    And the user has entered `5` and then `+`
+    When the user presses backspace
+    Then they see the prompt change to `>` on the same line
+
+  Scenario: Multiply by a negative number
+    Given the calculator is running with a prompt `>`
+    And the user has entered `5` and hit enter
+    When the user enters `*`
+    Then they see the prompt change to `*`
+    When the user enters `-3` and hits enter
+    Then they see the result `-15` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Backspace from empty prompt after result returns to second value
+    Given the calculator is running with a prompt `>`
+    And the user has calculated `5 + 3` with result `8`
+    When the user presses backspace
+    Then they see the prompt change to `+`
+    And they see `3` displayed
+
+  Scenario: Valid leading zero before decimal
+    Given the calculator is running with a prompt `>`
+    When the user enters `0.5` and hits enter
+    Then they see the prompt move to the next line
+
+  Scenario: Invalid second leading zero shows background color feedback
+    Given the calculator is running with a prompt `>`
+    And the user has entered `0`
+    When the user enters `0`
+    Then the second `0` is not added
+    And the background color of the first `0` changes
+    And after 2 seconds the background color returns to normal
+
+  Scenario: Non-zero digit replaces leading zero
+    Given the calculator is running with a prompt `>`
+    And the user has entered `0`
+    When the user enters `7`
+    Then they see `7` displayed
+
+  Scenario: Integer operations display integer results
+    Given the calculator is running with a prompt `>`
+    When the user enters `5` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `+`
+    Then they see the prompt change to `+`
+    When the user enters `3` and hits enter
+    Then they see the result `8` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Decimal inputs match maximum decimal places in result
+    Given the calculator is running with a prompt `>`
+    When the user enters `5.00` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `+`
+    Then they see the prompt change to `+`
+    When the user enters `3.0` and hits enter
+    Then they see the result `8.00` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Trailing zeros match input precision
+    Given the calculator is running with a prompt `>`
+    When the user enters `5.5` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `+`
+    Then they see the prompt change to `+`
+    When the user enters `0.5` and hits enter
+    Then they see the result `6.0` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Float division of integers shows minimum 3 decimal places for irrational results
+    Given the calculator is running with a prompt `>`
+    When the user enters `10` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `/`
+    Then they see the prompt change to `/`
+    When the user enters `3` and hits enter
+    Then they see the result `3.333` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Integer overflow displays error
+    Given the calculator is running with a prompt `>`
+    And the user has entered a value that when operated on would exceed u64 max
+    When the calculation would result in overflow
+    Then they see `overflow` displayed where the result would have been
+    And they see the prompt `>` on the following line
+
+  Scenario: Negative integer underflow displays error
+    Given the calculator is running with a prompt `>`
+    And the user has entered a value that when operated on would exceed i64 min
+    When the calculation would result in underflow
+    Then they see `overflow` displayed where the result would have been
+    And they see the prompt `>` on the following line
+
+  Scenario: Chain calculations with negative result
+    Given the calculator is running with a prompt `>`
+    When the user enters `5` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `-`
+    Then they see the prompt change to `-`
+    When the user enters `8` and hits enter
+    Then they see the result `-3` on the next line
+    And they see the prompt `>` on the following line
+    When the user enters `*`
+    Then they see the prompt change to `*`
+    When the user enters `2` and hits enter
+    Then they see the result `-6` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Backspace at start does nothing
+    Given the calculator is running with a prompt `>`
+    And no input has been entered
+    When the user presses backspace
+    Then nothing happens
+    And they see the prompt `>`
+
+  Scenario: Backspace removes invalid character indicator
+    Given the calculator is running with a prompt `>`
+    And the user has entered an invalid character
+    And the symbol `x` is displayed to the right of the prompt
+    When the user presses backspace
+    Then the symbol `x` disappears
+    And they see the prompt `>`
+
+  Scenario: Backspace removes error and returns to operator prompt
+    Given the calculator is running with a prompt `/` (or `//`)
+    And the user has entered `0` and the `error` is displayed
+    When the user presses backspace
+    Then the `error` disappears
+    And they see the prompt `/` (or `//`) with no input
+
+  Scenario: Entering operator before any number shows background color feedback
+    Given the calculator is running with a prompt `>`
+    And no input has been entered
+    When the user enters `+` (or any operator)
+    Then nothing happens
+    And the background color of the prompt changes
+    And after 2 seconds the background color returns to normal
+
+  Scenario: Backspace from double slash prompt removes both characters
+    Given the calculator is running with a prompt `//`
+    And the user has entered a value and then `//`
+    When the user presses backspace
+    Then they see the prompt change to `>` on the same line
+
+  Scenario: Starting with decimal point auto-converts to leading zero
+    Given the calculator is running with a prompt `>`
+    When the user enters `.5`
+    Then they see `0.5` displayed
+
+  Scenario: Decimal point followed by enter converts to trailing zero
+    Given the calculator is running with a prompt `>`
+    When the user enters `5.` and hits enter
+    Then they see `5.0` displayed
+    And the prompt moves to the next line
+
+  Scenario: Result with commas when operands have commas
+    Given the calculator is running with a prompt `>`
+    When the user enters `1,000` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `+`
+    Then they see the prompt change to `+`
+    When the user enters `500` and hits enter
+    Then they see the result `1,500` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Result without commas when operands have no commas
+    Given the calculator is running with a prompt `>`
+    When the user enters `1000` and hits enter
+    Then they see the prompt move to the next line
+    When the user enters `+`
+    Then they see the prompt change to `+`
+    When the user enters `500` and hits enter
+    Then they see the result `1500` on the next line
+    And they see the prompt `>` on the following line
+
+  Scenario: Typing comma after result toggles comma formatting
+    Given the calculator is running with a prompt `>`
+    And the user has calculated `1000 + 500` with result `1500`
+    When the user enters `,`
+    Then they see the result change to `1,500`
+    When the user enters `,`
+    Then they see the result change to `1500`
+
+  Scenario: Copy result to clipboard
+
+  Scenario: Paste value from clipboard
