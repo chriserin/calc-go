@@ -1,6 +1,7 @@
 package calculator
 
 import (
+	"fmt"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -48,6 +49,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.firstValue = m.input
 				m.input = ""
 				m.currentState = stateWaitingOperator
+			} else if m.currentState == stateWaitingSecondValue && m.input != "" {
+				// Calculate result
+				result := m.calculate()
+				m.history = append(m.history, m.prompt+" "+m.input)
+				m.history = append(m.history, result)
+
+				// Reset for next calculation
+				m.prompt = ">"
+				m.input = ""
+				m.firstValue = ""
+				m.operator = ""
+				m.currentState = stateWaitingFirstValue
 			}
 			return m, nil
 		default:
@@ -99,4 +112,42 @@ func isNumeric(s string) bool {
 
 func isOperator(s string) bool {
 	return s == "+" || s == "-" || s == "*" || s == "/"
+}
+
+func (m Model) calculate() string {
+	first, err := ParseNumber(m.firstValue)
+	if err != nil {
+		return "error"
+	}
+
+	second, err := ParseNumber(m.input)
+	if err != nil {
+		return "error"
+	}
+
+	var result float64
+	switch m.operator {
+	case "+":
+		result, err = Add(first, second)
+	case "-":
+		result, err = Subtract(first, second)
+	case "*":
+		result, err = Multiply(first, second)
+	case "/":
+		result, err = Divide(first, second)
+	}
+
+	if err != nil {
+		return "error"
+	}
+
+	return formatNumber(result)
+}
+
+func formatNumber(n float64) string {
+	// For now, simple formatting
+	if n == float64(int64(n)) {
+		return fmt.Sprintf("%d", int64(n))
+	}
+	return fmt.Sprintf("%g", n)
 }

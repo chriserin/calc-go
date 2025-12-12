@@ -106,6 +106,112 @@ func TestIsNumeric(t *testing.T) {
 	}
 }
 
+func TestScenarioCalculateResult(t *testing.T) {
+	m := New()
+
+	// User enters '5' and hits enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// User enters '+'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// User enters '3' and hits enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'3'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	view := m.View()
+	lines := strings.Split(view, "\n")
+
+	// Should have: "> 5", "+ 3", "8", "> "
+	if len(lines) < 4 {
+		t.Errorf("Expected at least 4 lines, got: %s", view)
+	}
+
+	if !strings.Contains(lines[0], "> 5") {
+		t.Errorf("Expected first line '> 5', got: %s", lines[0])
+	}
+
+	if !strings.Contains(lines[1], "+ 3") {
+		t.Errorf("Expected second line '+ 3', got: %s", lines[1])
+	}
+
+	if !strings.Contains(lines[2], "8") {
+		t.Errorf("Expected result '8' on third line, got: %s", lines[2])
+	}
+
+	if !strings.Contains(lines[3], ">") {
+		t.Errorf("Expected prompt '>' on fourth line, got: %s", lines[3])
+	}
+}
+
+func TestScenarioSubtract(t *testing.T) {
+	m := New()
+
+	// 10 - 3 = 7
+	m = performCalculation(t, m, "1", "0", "-", "3")
+
+	view := m.View()
+	if !strings.Contains(view, "7") {
+		t.Errorf("Expected result '7', got: %s", view)
+	}
+}
+
+func TestScenarioMultiply(t *testing.T) {
+	m := New()
+
+	// 4 * 5 = 20
+	m = performCalculation(t, m, "4", "*", "5")
+
+	view := m.View()
+	if !strings.Contains(view, "20") {
+		t.Errorf("Expected result '20', got: %s", view)
+	}
+}
+
+func TestScenarioDivide(t *testing.T) {
+	m := New()
+
+	// 10 / 4 = 2.5
+	m = performCalculation(t, m, "1", "0", "/", "4")
+
+	view := m.View()
+	if !strings.Contains(view, "2.5") {
+		t.Errorf("Expected result '2.5', got: %s", view)
+	}
+}
+
+func performCalculation(t *testing.T, m Model, digits ...string) Model {
+	t.Helper()
+	var updated tea.Model
+
+	inOperator := false
+	for _, d := range digits {
+		if isOperator(d) {
+			if !inOperator {
+				// Hit enter before operator
+				updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+				m = updated.(Model)
+				inOperator = true
+			}
+		}
+
+		updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(d)})
+		m = updated.(Model)
+	}
+
+	// Final enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	return m
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string
