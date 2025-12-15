@@ -305,6 +305,13 @@ Feature: CLI Calculator
     Then they see the prompt change to `+`
     And they see `3` displayed
 
+  ✓ Scenario: Backspace from empty prompt after first operand returns to first operand
+    Given the calculator is running with a prompt `>`
+    And the user has entered `5` and hit enter
+    When the user presses backspace
+    Then they see just one prompt `>`
+    And they see `5` displayed in the input
+
   Scenario: Valid leading zero before decimal
     Given the calculator is running with a prompt `>`
     When the user enters `0.5` and hits enter

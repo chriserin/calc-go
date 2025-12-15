@@ -78,6 +78,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.prompt = ">"
 				m.operator = ""
 				m.currentState = stateWaitingOperator
+			} else if m.currentState == stateWaitingOperator {
+				// Backspace from empty prompt after first operand - restore first operand
+				m.input = m.firstValue
+				m.firstValue = ""
+				m.currentState = stateWaitingFirstValue
+
+				// Remove first value line from history
+				if len(m.history) > 0 {
+					m.history = m.history[:len(m.history)-1]
+				}
 			} else if m.currentState == stateWaitingFirstValue && m.lastOperator != "" {
 				// Backspace from empty prompt after result - restore previous calculation state
 				m.firstValue = m.lastFirstValue

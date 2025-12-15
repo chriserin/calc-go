@@ -416,6 +416,48 @@ func TestScenarioBackspaceAfterResult(t *testing.T) {
 	}
 }
 
+func TestScenarioBackspaceAfterFirstOperand(t *testing.T) {
+	m := New()
+
+	// User enters '5' and hits enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Should be in stateWaitingOperator with prompt '>'
+	if m.prompt != ">" {
+		t.Errorf("Expected prompt '>', got: %s", m.prompt)
+	}
+	if m.firstValue != "5" {
+		t.Errorf("Expected firstValue '5', got: %s", m.firstValue)
+	}
+	if m.input != "" {
+		t.Errorf("Expected empty input, got: %s", m.input)
+	}
+
+	// User presses backspace
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	m = updated.(Model)
+
+	// Should restore to '>' prompt with '5' in input
+	if m.prompt != ">" {
+		t.Errorf("Expected prompt '>', got: %s", m.prompt)
+	}
+	if m.input != "5" {
+		t.Errorf("Expected input '5', got: %s", m.input)
+	}
+	if m.firstValue != "" {
+		t.Errorf("Expected empty firstValue, got: %s", m.firstValue)
+	}
+
+	// History should no longer contain the first value line
+	view := m.View()
+	if strings.Count(view, "> 5") > 1 {
+		t.Errorf("Expected only one '> 5' in view (current line), got: %s", view)
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string
