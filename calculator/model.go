@@ -27,6 +27,7 @@ type Model struct {
 	operator             string
 	lastResult           string
 	showInvalidIndicator bool
+	showError            bool
 }
 
 func New() Model {
@@ -58,6 +59,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.input = ""
 				m.currentState = stateWaitingOperator
 			} else if m.currentState == stateWaitingSecondValue && m.input != "" {
+				// Check for division by zero
+				if (m.operator == "/" || m.operator == "//") && m.input == "0" {
+					// Show error and stay in current state
+					m.showError = true
+					m.input = ""
+					return m, nil
+				}
+
 				// Calculate result
 				result := m.calculate()
 				m.history = append(m.history, m.prompt+" "+m.input)
@@ -122,6 +131,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						return m, clearInvalidIndicatorAfter(2 * time.Second)
 					}
 				} else if m.currentState == stateWaitingSecondValue {
+					// Clear error on valid input
+					if m.showError && isNumeric(char) {
+						m.showError = false
+					}
+
 					// Clear invalid indicator on valid input
 					if m.showInvalidIndicator && (isNumeric(char) || (isOperator(char) && m.input == "") || (char == "=" && m.input != "") || (char == "/" && m.operator == "/" && m.input == "")) {
 						m.showInvalidIndicator = false
@@ -181,6 +195,11 @@ func (m Model) View() string {
 
 	// Show current prompt and input
 	output.WriteString(m.prompt + " " + m.input)
+
+	// Show error message
+	if m.showError {
+		output.WriteString(" error")
+	}
 
 	// Show invalid character indicator
 	if m.showInvalidIndicator {

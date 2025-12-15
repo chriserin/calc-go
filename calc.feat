@@ -138,7 +138,7 @@ Feature: CLI Calculator
     When the user enters an invalid character `z`
     Then they see the invalid character indicator
 
-  Scenario: Division by zero with recovery
+  ✓ Scenario: Division by zero with recovery
     Given the calculator is running with a prompt `/` (or `//`)
     And the user has entered `5` and then `/` (or `//`)
     When the user enters `0` and hits enter

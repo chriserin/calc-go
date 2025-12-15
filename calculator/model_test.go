@@ -529,3 +529,75 @@ func TestScenarioInvalidCharacterAtSecondValuePrompt(t *testing.T) {
 		t.Error("Expected a command to clear indicator at second value prompt")
 	}
 }
+
+func TestScenarioDivisionByZeroWithRecovery(t *testing.T) {
+	m := New()
+
+	// User enters '5' and then '/'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'/'}})
+	m = updated.(Model)
+
+	// User enters '0' and hits enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'0'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Error should be displayed
+	if !m.showError {
+		t.Error("Expected showError to be true after division by zero")
+	}
+
+	// View should show 'error'
+	view := m.View()
+	if !strings.Contains(view, "error") {
+		t.Errorf("Expected 'error' in view, got: %s", view)
+	}
+
+	// Prompt should remain '/'
+	if m.prompt != "/" {
+		t.Errorf("Expected prompt to remain '/', got: %s", m.prompt)
+	}
+
+	// Should still be in stateWaitingSecondValue
+	if m.currentState != stateWaitingSecondValue {
+		t.Errorf("Expected to remain in stateWaitingSecondValue")
+	}
+
+	// User enters '3' (valid input)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'3'}})
+	m = updated.(Model)
+
+	// Error should disappear
+	if m.showError {
+		t.Error("Expected showError to be false after valid input")
+	}
+
+	// View should not show 'error'
+	view = m.View()
+	if strings.Contains(view, "error") {
+		t.Errorf("Expected 'error' to disappear, got: %s", view)
+	}
+
+	// Input should show '3'
+	if !strings.Contains(view, "/ 3") {
+		t.Errorf("Expected input '3' in view, got: %s", view)
+	}
+
+	// User hits enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Should calculate result (5/3 = 1.666...)
+	view = m.View()
+	if !strings.Contains(view, "1.6") {
+		t.Errorf("Expected result containing '1.6', got: %s", view)
+	}
+
+	// Prompt should be '>'
+	if m.prompt != ">" {
+		t.Errorf("Expected prompt to be '>', got: %s", m.prompt)
+	}
+}
