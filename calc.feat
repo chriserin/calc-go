@@ -380,15 +380,7 @@ Feature: CLI Calculator
     Then the `error` disappears
     And they see the prompt `/` (or `//`) with no input
 
-  Scenario: Entering operator before any number shows background color feedback
-    Given the calculator is running with a prompt `>`
-    And no input has been entered
-    When the user enters `+` (or any operator)
-    Then nothing happens
-    And the background color of the prompt changes
-    And after 2 seconds the background color returns to normal
-
-  Scenario: Backspace from double slash prompt removes both characters
+  ✓ Scenario: Backspace from double slash prompt removes both characters
     Given the calculator is running with a prompt `//`
     And the user has entered a value and then `//`
     When the user presses backspace

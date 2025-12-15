@@ -661,6 +661,44 @@ func TestScenarioBackspaceRemovesError(t *testing.T) {
 	}
 }
 
+func TestScenarioBackspaceFromDoubleSlash(t *testing.T) {
+	m := New()
+
+	// User enters '10' and hits enter
+	for _, r := range []rune{'1', '0'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// User enters '/' then '/' again to get '//' prompt
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'/'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'/'}})
+	m = updated.(Model)
+
+	// Should be at '//' prompt
+	if m.prompt != "//" {
+		t.Errorf("Expected prompt '//', got: %s", m.prompt)
+	}
+
+	// User presses backspace
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	m = updated.(Model)
+
+	// Should revert to '>' prompt (removing both slashes)
+	if m.prompt != ">" {
+		t.Errorf("Expected prompt '>', got: %s", m.prompt)
+	}
+	if m.operator != "" {
+		t.Errorf("Expected operator to be cleared, got: %s", m.operator)
+	}
+	if m.currentState != stateWaitingOperator {
+		t.Errorf("Expected state to be stateWaitingOperator")
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string
