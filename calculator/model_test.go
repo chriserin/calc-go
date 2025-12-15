@@ -618,6 +618,49 @@ func TestScenarioBackspaceRemovesInvalidIndicator(t *testing.T) {
 	}
 }
 
+func TestScenarioBackspaceRemovesError(t *testing.T) {
+	m := New()
+
+	// User enters '5' and hits enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// User enters '/'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'/'}})
+	m = updated.(Model)
+
+	// User enters '0' and hits enter - triggers division by zero error
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'0'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Should show error
+	if !m.showError {
+		t.Errorf("Expected showError to be true after dividing by zero")
+	}
+	if m.input != "" {
+		t.Errorf("Expected input to be cleared after error, got: %s", m.input)
+	}
+
+	// User presses backspace
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	m = updated.(Model)
+
+	// Error should be cleared and input should be empty
+	if m.showError {
+		t.Errorf("Expected showError to be false after backspace")
+	}
+	if m.input != "" {
+		t.Errorf("Expected input to be empty after backspace, got: %s", m.input)
+	}
+	if m.prompt != "/" {
+		t.Errorf("Expected prompt to remain '/', got: %s", m.prompt)
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string

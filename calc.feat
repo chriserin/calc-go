@@ -373,7 +373,7 @@ Feature: CLI Calculator
     Then the symbol `x` disappears
     And they see the prompt `>`
 
-  Scenario: Backspace removes error and returns to operator prompt
+  ✓ Scenario: Backspace removes error and returns to operator prompt
     Given the calculator is running with a prompt `/` (or `//`)
     And the user has entered `0` and the `error` is displayed
     When the user presses backspace

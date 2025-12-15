@@ -78,6 +78,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			// Clear invalid character indicator if showing
 			if m.showInvalidIndicator {
 				m.showInvalidIndicator = false
+			} else if m.showError {
+				// Clear error and input
+				m.showError = false
+				m.input = ""
 			} else if m.input != "" {
 				// Delete last character from input
 				m.input = m.input[:len(m.input)-1]
