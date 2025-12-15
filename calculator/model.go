@@ -184,8 +184,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 							m.showInputHighlight = true
 							return m, clearInputHighlightAfter(2 * time.Second)
 						}
-						// Accept numeric input
-						m.input += char
+						// Replace leading zero with non-zero digit
+						if m.input == "0" && char != "0" {
+							m.input = char
+						} else {
+							// Accept numeric input
+							m.input += char
+						}
 					} else if isDecimalPoint(char) {
 						return m.handleDecimalPoint()
 					} else if isComma(char) && canAcceptComma(m.input) {
@@ -259,8 +264,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 							m.showInputHighlight = true
 							return m, clearInputHighlightAfter(2 * time.Second)
 						}
-						// Accept numeric input for second value
-						m.input += char
+						// Replace leading zero with non-zero digit
+						if m.input == "0" && char != "0" {
+							m.input = char
+						} else {
+							// Accept numeric input for second value
+							m.input += char
+						}
 					} else if isDecimalPoint(char) {
 						return m.handleDecimalPoint()
 					} else if isComma(char) && canAcceptComma(m.input) {
@@ -446,6 +456,20 @@ func countDigits(s string) int {
 	return count
 }
 
+func countDecimalPlaces(s string) int {
+	// Remove commas from the string
+	s = strings.ReplaceAll(s, ",", "")
+
+	// Find decimal point
+	decimalIdx := strings.Index(s, ".")
+	if decimalIdx == -1 {
+		return 0
+	}
+
+	// Count characters after decimal point
+	return len(s) - decimalIdx - 1
+}
+
 func (m Model) calculate() string {
 	first, err := ParseNumber(m.firstValue)
 	if err != nil {
@@ -477,15 +501,30 @@ func (m Model) calculate() string {
 
 	// Use commas if either operand had commas
 	useCommas := strings.Contains(m.firstValue, ",") || strings.Contains(m.input, ",")
-	return formatNumber(result, useCommas)
+
+	// Get maximum decimal places from inputs
+	firstDecimals := countDecimalPlaces(m.firstValue)
+	secondDecimals := countDecimalPlaces(m.input)
+	maxDecimals := firstDecimals
+	if secondDecimals > maxDecimals {
+		maxDecimals = secondDecimals
+	}
+
+	return formatNumber(result, useCommas, maxDecimals)
 }
 
-func formatNumber(n float64, useCommas bool) string {
+func formatNumber(n float64, useCommas bool, decimalPlaces int) string {
 	var result string
-	// Simple formatting
-	if n == float64(int64(n)) {
+
+	// Format with specified decimal places
+	if decimalPlaces > 0 {
+		formatStr := fmt.Sprintf("%%.%df", decimalPlaces)
+		result = fmt.Sprintf(formatStr, n)
+	} else if n == float64(int64(n)) {
+		// Integer result when no decimal places specified
 		result = fmt.Sprintf("%d", int64(n))
 	} else {
+		// Use default formatting
 		result = fmt.Sprintf("%g", n)
 	}
 

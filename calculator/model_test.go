@@ -485,6 +485,88 @@ func TestScenarioInvalidSecondLeadingZero(t *testing.T) {
 	}
 }
 
+func TestScenarioNonZeroDigitReplacesLeadingZero(t *testing.T) {
+	m := New()
+
+	// User enters '0'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'0'}})
+	m = updated.(Model)
+
+	// Should have '0' in input
+	if m.input != "0" {
+		t.Errorf("Expected input '0', got: %s", m.input)
+	}
+
+	// User enters '7'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'7'}})
+	m = updated.(Model)
+
+	// Input should be replaced with '7'
+	if m.input != "7" {
+		t.Errorf("Expected input '7', got: %s", m.input)
+	}
+}
+
+func TestScenarioDecimalPrecision(t *testing.T) {
+	m := New()
+
+	// User enters '5.00' and hits enter
+	for _, r := range []rune{'5', '.', '0', '0'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// User enters '+'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// User enters '3.0' and hits enter
+	for _, r := range []rune{'3', '.', '0'} {
+		updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Result should be '8.00' (matching max decimal places from inputs)
+	view := m.View()
+	if !strings.Contains(view, "= 8.00") {
+		t.Errorf("Expected result '= 8.00', got: %s", view)
+	}
+}
+
+func TestScenarioTrailingZeros(t *testing.T) {
+	m := New()
+
+	// User enters '5.5' and hits enter
+	for _, r := range []rune{'5', '.', '5'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// User enters '+'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// User enters '0.5' and hits enter
+	for _, r := range []rune{'0', '.', '5'} {
+		updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Result should be '6.0' (with trailing zero to match precision)
+	view := m.View()
+	if !strings.Contains(view, "= 6.0") {
+		t.Errorf("Expected result '= 6.0', got: %s", view)
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string

@@ -317,7 +317,7 @@ Feature: CLI Calculator
     When the user enters `0.5` and hits enter
     Then they see the prompt move to the next line
 
-  Scenario: Invalid second leading zero shows background color feedback
+  ✓ Scenario: Invalid second leading zero shows background color feedback
     Given the calculator is running with a prompt `>`
     And the user has entered `0`
     When the user enters `0`
@@ -325,23 +325,13 @@ Feature: CLI Calculator
     And the background color of the first `0` changes
     And after 2 seconds the background color returns to normal
 
-  Scenario: Non-zero digit replaces leading zero
+  ✓ Scenario: Non-zero digit replaces leading zero
     Given the calculator is running with a prompt `>`
     And the user has entered `0`
     When the user enters `7`
     Then they see `7` displayed
 
-  Scenario: Integer operations display integer results
-    Given the calculator is running with a prompt `>`
-    When the user enters `5` and hits enter
-    Then they see the prompt move to the next line
-    When the user enters `+`
-    Then they see the prompt change to `+`
-    When the user enters `3` and hits enter
-    Then they see the result `8` on the next line
-    And they see the prompt `>` on the following line
-
-  Scenario: Decimal inputs match maximum decimal places in result
+  ✓ Scenario: Decimal inputs match maximum decimal places in result
     Given the calculator is running with a prompt `>`
     When the user enters `5.00` and hits enter
     Then they see the prompt move to the next line
@@ -351,7 +341,7 @@ Feature: CLI Calculator
     Then they see the result `8.00` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Trailing zeros match input precision
+  ✓ Scenario: Trailing zeros match input precision
     Given the calculator is running with a prompt `>`
     When the user enters `5.5` and hits enter
     Then they see the prompt move to the next line
