@@ -890,3 +890,141 @@ func TestScenarioValidCommaAsThousandsSeparator(t *testing.T) {
 		t.Errorf("Expected result '1,500' in view, got: %s", view)
 	}
 }
+
+func TestScenarioInvalidCommaAfterDecimalPoint(t *testing.T) {
+	m := New()
+
+	// User enters '5.5'
+	for _, r := range []rune{'5', '.', '5'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+
+	// User enters ','
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{','}})
+	m = updated.(Model)
+
+	// Should show invalid indicator
+	if !m.showInvalidIndicator {
+		t.Error("Expected invalid indicator to be shown")
+	}
+
+	// Input should still be '5.5' (comma not added)
+	if m.input != "5.5" {
+		t.Errorf("Expected input '5.5', got: %s", m.input)
+	}
+}
+
+func TestScenarioInvalidCommaAtStart(t *testing.T) {
+	m := New()
+
+	// User enters ','
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{','}})
+	m = updated.(Model)
+
+	// Should show invalid indicator
+	if !m.showInvalidIndicator {
+		t.Error("Expected invalid indicator to be shown")
+	}
+
+	// Input should be empty (comma not added)
+	if m.input != "" {
+		t.Errorf("Expected input empty, got: %s", m.input)
+	}
+}
+
+func TestScenarioInvalidConsecutiveCommas(t *testing.T) {
+	m := New()
+
+	// User enters '1,'
+	for _, r := range []rune{'1', ','} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+
+	// User enters another ','
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{','}})
+	m = updated.(Model)
+
+	// Should show invalid indicator
+	if !m.showInvalidIndicator {
+		t.Error("Expected invalid indicator to be shown")
+	}
+
+	// Input should still be '1,' (second comma not added)
+	if m.input != "1," {
+		t.Errorf("Expected input '1,', got: %s", m.input)
+	}
+}
+
+func TestScenarioValidSecondCommaAfterThreeDigits(t *testing.T) {
+	m := New()
+
+	// User enters '1,000,000'
+	for _, r := range []rune{'1', ',', '0', '0', '0', ',', '0', '0', '0'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+
+	// Verify input accepted
+	if m.input != "1,000,000" {
+		t.Errorf("Expected input '1,000,000', got: %s", m.input)
+	}
+
+	// Hit enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Should transition to operator state
+	if m.currentState != stateWaitingOperator {
+		t.Errorf("Expected state stateWaitingOperator, got: %v", m.currentState)
+	}
+}
+
+func TestScenarioInvalidSecondCommaFewerThanThreeDigits(t *testing.T) {
+	m := New()
+
+	// User enters '1,00'
+	for _, r := range []rune{'1', ',', '0', '0'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+
+	// User enters ','
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{','}})
+	m = updated.(Model)
+
+	// Should show invalid indicator
+	if !m.showInvalidIndicator {
+		t.Error("Expected invalid indicator to be shown")
+	}
+
+	// Input should still be '1,00' (comma not added)
+	if m.input != "1,00" {
+		t.Errorf("Expected input '1,00', got: %s", m.input)
+	}
+}
+
+func TestScenarioInvalidSecondCommaMoreThanThreeDigits(t *testing.T) {
+	m := New()
+
+	// User enters '1,0000'
+	for _, r := range []rune{'1', ',', '0', '0', '0', '0'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+
+	// User enters ','
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{','}})
+	m = updated.(Model)
+
+	// Should show invalid indicator
+	if !m.showInvalidIndicator {
+		t.Error("Expected invalid indicator to be shown")
+	}
+
+	// Input should still be '1,0000' (comma not added)
+	if m.input != "1,0000" {
+		t.Errorf("Expected input '1,0000', got: %s", m.input)
+	}
+}
