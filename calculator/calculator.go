@@ -3,6 +3,7 @@ package calculator
 import (
 	"errors"
 	"strconv"
+	"strings"
 )
 
 var (
@@ -48,5 +49,7 @@ func IntegerDivide(a, b float64) (float64, error) {
 }
 
 func ParseNumber(s string) (float64, error) {
+	// Strip commas before parsing
+	s = strings.ReplaceAll(s, ",", "")
 	return strconv.ParseFloat(s, 64)
 }

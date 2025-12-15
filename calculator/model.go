@@ -129,6 +129,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.input += char
 					} else if isDecimalPoint(char) {
 						return m.handleDecimalPoint()
+					} else if isComma(char) && canAcceptComma(m.input) {
+						// Accept comma as thousands separator
+						m.input += char
+					} else if isComma(char) && !canAcceptComma(m.input) {
+						return m.handleInvalidCharacter()
 					} else {
 						return m.handleInvalidCharacter()
 					}
@@ -176,6 +181,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.input += char
 					} else if isDecimalPoint(char) {
 						return m.handleDecimalPoint()
+					} else if isComma(char) && canAcceptComma(m.input) {
+						// Accept comma as thousands separator
+						m.input += char
+					} else if isComma(char) && !canAcceptComma(m.input) {
+						return m.handleInvalidCharacter()
 					} else {
 						return m.handleInvalidCharacter()
 					}
@@ -284,6 +294,55 @@ func canAcceptDecimalPoint(input string) bool {
 	return !strings.Contains(input, ".")
 }
 
+func isComma(s string) bool {
+	return s == ","
+}
+
+func canAcceptComma(input string) bool {
+	// Can't have comma at start
+	if input == "" || input == "-" {
+		return false
+	}
+
+	// Can't have comma after decimal point
+	if strings.Contains(input, ".") {
+		return false
+	}
+
+	// Can't have consecutive commas
+	if strings.HasSuffix(input, ",") {
+		return false
+	}
+
+	// Count digits since last comma (or start)
+	lastCommaIdx := strings.LastIndex(input, ",")
+	var digitsSinceComma int
+	if lastCommaIdx == -1 {
+		// No comma yet, count all digits
+		digitsSinceComma = countDigits(input)
+	} else {
+		// Count digits after last comma
+		digitsSinceComma = countDigits(input[lastCommaIdx+1:])
+	}
+
+	// Must have at least 1 digit and exactly 3 digits if there's already a comma
+	if lastCommaIdx != -1 && digitsSinceComma != 3 {
+		return false
+	}
+
+	return true
+}
+
+func countDigits(s string) int {
+	count := 0
+	for _, c := range s {
+		if c >= '0' && c <= '9' {
+			count++
+		}
+	}
+	return count
+}
+
 func (m Model) calculate() string {
 	first, err := ParseNumber(m.firstValue)
 	if err != nil {
@@ -313,13 +372,57 @@ func (m Model) calculate() string {
 		return "error"
 	}
 
-	return formatNumber(result)
+	// Use commas if either operand had commas
+	useCommas := strings.Contains(m.firstValue, ",") || strings.Contains(m.input, ",")
+	return formatNumber(result, useCommas)
 }
 
-func formatNumber(n float64) string {
-	// For now, simple formatting
+func formatNumber(n float64, useCommas bool) string {
+	var result string
+	// Simple formatting
 	if n == float64(int64(n)) {
-		return fmt.Sprintf("%d", int64(n))
+		result = fmt.Sprintf("%d", int64(n))
+	} else {
+		result = fmt.Sprintf("%g", n)
 	}
-	return fmt.Sprintf("%g", n)
+
+	// Add commas if requested and number is large enough
+	if useCommas {
+		return addCommas(result)
+	}
+	return result
+}
+
+func addCommas(s string) string {
+	// Handle negative numbers
+	negative := false
+	if strings.HasPrefix(s, "-") {
+		negative = true
+		s = s[1:]
+	}
+
+	// Split on decimal point
+	parts := strings.Split(s, ".")
+	intPart := parts[0]
+
+	// Add commas to integer part
+	if len(intPart) > 3 {
+		var result strings.Builder
+		for i, digit := range intPart {
+			if i > 0 && (len(intPart)-i)%3 == 0 {
+				result.WriteRune(',')
+			}
+			result.WriteRune(digit)
+		}
+		intPart = result.String()
+	}
+
+	// Reconstruct number
+	if negative {
+		intPart = "-" + intPart
+	}
+	if len(parts) > 1 {
+		return intPart + "." + parts[1]
+	}
+	return intPart
 }

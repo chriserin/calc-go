@@ -851,3 +851,42 @@ func TestScenarioChainMultipleOperandsAndOperations(t *testing.T) {
 		t.Errorf("Expected result '= 15' in view, got: %s", view)
 	}
 }
+
+func TestScenarioValidCommaAsThousandsSeparator(t *testing.T) {
+	m := New()
+
+	// User enters '1,000'
+	for _, r := range []rune{'1', ',', '0', '0', '0'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+
+	// Verify input accepted
+	if m.input != "1,000" {
+		t.Errorf("Expected input '1,000', got: %s", m.input)
+	}
+
+	// Hit enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Enter '+'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// User enters '500'
+	for _, r := range []rune{'5', '0', '0'} {
+		updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+
+	// Hit enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Should show result '1,500'
+	view := m.View()
+	if !strings.Contains(view, "1,500") {
+		t.Errorf("Expected result '1,500' in view, got: %s", view)
+	}
+}
