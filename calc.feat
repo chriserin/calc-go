@@ -88,6 +88,21 @@ Feature: CLI Calculator
     Then they see the result `2` on the next line
     And they see the prompt `>` on the following line
 
+  ✓ Scenario: Entering operator after value without hitting enter
+    Given the calculator is running with a prompt `>`
+    When the user enters `5`
+    And the user enters `+` (or any operator)
+    Then a new line is displayed
+    And they see the prompt for that line change to `+` (or any operator)
+
+  Scenario: Entering `=` after second value shows result
+    Given the calculator is running
+    And the user has entered `5` and then `+`
+    When the user enters `3`
+    And the user enters `=`
+    Then they see the result `8` on the next line with a prompt of `=`
+    And they see the prompt `>` on the following line
+
   Scenario: Invalid character at value prompt
     Given the calculator is running with a prompt `>`
     When the user enters an invalid character `a`
