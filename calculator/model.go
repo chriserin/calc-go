@@ -75,7 +75,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 		case "backspace":
 			// Handle backspace
-			if m.input != "" {
+			// Clear invalid character indicator if showing
+			if m.showInvalidIndicator {
+				m.showInvalidIndicator = false
+			} else if m.input != "" {
 				// Delete last character from input
 				m.input = m.input[:len(m.input)-1]
 			} else if m.currentState == stateWaitingSecondValue {

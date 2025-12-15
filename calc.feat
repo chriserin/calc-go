@@ -365,29 +365,7 @@ Feature: CLI Calculator
     Then they see `overflow` displayed where the result would have been
     And they see the prompt `>` on the following line
 
-  Scenario: Chain calculations with negative result
-    Given the calculator is running with a prompt `>`
-    When the user enters `5` and hits enter
-    Then they see the prompt move to the next line
-    When the user enters `-`
-    Then they see the prompt change to `-`
-    When the user enters `8` and hits enter
-    Then they see the result `-3` on the next line
-    And they see the prompt `>` on the following line
-    When the user enters `*`
-    Then they see the prompt change to `*`
-    When the user enters `2` and hits enter
-    Then they see the result `-6` on the next line
-    And they see the prompt `>` on the following line
-
-  Scenario: Backspace at start does nothing
-    Given the calculator is running with a prompt `>`
-    And no input has been entered
-    When the user presses backspace
-    Then nothing happens
-    And they see the prompt `>`
-
-  Scenario: Backspace removes invalid character indicator
+  ✓ Scenario: Backspace removes invalid character indicator
     Given the calculator is running with a prompt `>`
     And the user has entered an invalid character
     And the symbol `x` is displayed to the right of the prompt

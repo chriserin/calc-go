@@ -596,6 +596,28 @@ func TestScenarioOverflow(t *testing.T) {
 	}
 }
 
+func TestScenarioBackspaceRemovesInvalidIndicator(t *testing.T) {
+	m := New()
+
+	// User enters an invalid character 'a'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'a'}})
+	m = updated.(Model)
+
+	// Should show invalid indicator
+	if !m.showInvalidIndicator {
+		t.Errorf("Expected showInvalidIndicator to be true")
+	}
+
+	// User presses backspace
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	m = updated.(Model)
+
+	// Invalid indicator should be cleared
+	if m.showInvalidIndicator {
+		t.Errorf("Expected showInvalidIndicator to be false after backspace")
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string
