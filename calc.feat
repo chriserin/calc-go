@@ -215,7 +215,7 @@ Feature: CLI Calculator
     Then they see the result `15` on the next line
     and the prompt is `=`
 
-  Scenario: Valid comma as thousand separator
+  ✓ Scenario: Valid comma as thousand separator
     Given the calculator is running with a prompt `>`
     When the user enters `1,000` and hits enter
     Then they see the prompt move to the next line
