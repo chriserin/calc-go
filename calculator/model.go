@@ -97,8 +97,22 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.currentState = stateWaitingSecondValue
 					}
 				} else if m.currentState == stateWaitingSecondValue {
-					// Check for double slash
-					if char == "/" && m.operator == "/" && m.input == "" {
+					// Check for equals to trigger calculation
+					if char == "=" && m.input != "" {
+						// Calculate result and show with '=' prompt
+						result := m.calculate()
+						m.history = append(m.history, m.prompt+" "+m.input)
+						m.history = append(m.history, "= "+result)
+
+						// Reset for next calculation
+						m.prompt = ">"
+						m.input = ""
+						m.firstValue = ""
+						m.operator = ""
+						m.lastResult = result
+						m.currentState = stateWaitingFirstValue
+					} else if char == "/" && m.operator == "/" && m.input == "" {
+						// Check for double slash
 						m.operator = "//"
 						m.prompt = "//"
 					} else if isOperator(char) && m.input == "" {

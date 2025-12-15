@@ -393,3 +393,50 @@ func TestScenarioOperatorAfterValueWithoutEnter(t *testing.T) {
 		t.Errorf("Expected result '8', got: %s", view)
 	}
 }
+
+func TestScenarioEqualsAfterSecondValue(t *testing.T) {
+	m := New()
+
+	// User enters '5' and then '+'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// User enters '3'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'3'}})
+	m = updated.(Model)
+
+	// User enters '='
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'='}})
+	m = updated.(Model)
+
+	// Verify the view shows the result with '=' prompt
+	view := m.View()
+	lines := strings.Split(view, "\n")
+
+	// Should have: "> 5", "+ 3", "= 8", "> "
+	if len(lines) < 4 {
+		t.Errorf("Expected at least 4 lines, got: %s", view)
+	}
+
+	// First line: "> 5"
+	if !strings.Contains(lines[0], "> 5") {
+		t.Errorf("Expected first line '> 5', got: %s", lines[0])
+	}
+
+	// Second line: "+ 3"
+	if !strings.Contains(lines[1], "+ 3") {
+		t.Errorf("Expected second line '+ 3', got: %s", lines[1])
+	}
+
+	// Third line: "= 8"
+	if !strings.Contains(lines[2], "= 8") {
+		t.Errorf("Expected third line '= 8', got: %s", lines[2])
+	}
+
+	// Fourth line: "> "
+	if !strings.Contains(lines[3], ">") {
+		t.Errorf("Expected fourth line to have '>' prompt, got: %s", lines[3])
+	}
+}

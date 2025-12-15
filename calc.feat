@@ -95,7 +95,7 @@ Feature: CLI Calculator
     Then a new line is displayed
     And they see the prompt for that line change to `+` (or any operator)
 
-  Scenario: Entering `=` after second value shows result
+  ✓ Scenario: Entering `=` after second value shows result
     Given the calculator is running
     And the user has entered `5` and then `+`
     When the user enters `3`
