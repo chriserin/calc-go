@@ -817,14 +817,19 @@ func TestScenarioChainMultipleOperandsAndOperations(t *testing.T) {
 	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
 	m = updated.(Model)
 
-	// User enters '+' again (should calculate 5+5=10 and continue)
+	// User enters '+' again (should calculate internally but not show intermediate result)
 	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
 	m = updated.(Model)
 
-	// Should show result '10' in history
+	// Should NOT show intermediate result '= 10' in history
 	view := m.View()
-	if !strings.Contains(view, "= 10") {
-		t.Errorf("Expected result '= 10' in view, got: %s", view)
+	if strings.Contains(view, "= 10") {
+		t.Errorf("Should not show intermediate result '= 10' in view, got: %s", view)
+	}
+
+	// Should show the previous line in history
+	if !strings.Contains(view, "+ 5") {
+		t.Errorf("Expected '+ 5' in history, got: %s", view)
 	}
 
 	// Should be at '+' prompt

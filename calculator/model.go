@@ -185,15 +185,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.operator = "//"
 						m.prompt = "//"
 					} else if isOperator(char) && m.input != "" {
-						// Chain calculation: calculate current result and continue with new operator
+						// Chain calculation: calculate internally but don't show intermediate result
 						result := m.calculate()
 						m.history = append(m.history, m.prompt+" "+m.input)
-						m.history = append(m.history, "= "+result)
 						m.firstValue = result
 						m.operator = char
 						m.prompt = char
 						m.input = ""
-						m.lastResult = result
 						// Stay in stateWaitingSecondValue
 					} else if isOperator(char) && m.input == "" {
 						// Change operator before entering second value
