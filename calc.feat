@@ -168,7 +168,7 @@ Feature: CLI Calculator
     Then they see the result `7.8` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Enter a negative number at value prompt
+  ✓ Scenario: Enter a negative number at value prompt
     Given the calculator is running with a prompt `>`
     When the user enters `-5` and hits enter
     Then they see the prompt move to the next line
@@ -178,7 +178,7 @@ Feature: CLI Calculator
     Then they see the result `-2` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Use minus as operator after entering a value
+  ✓ Scenario: Use minus as operator after entering a value
     Given the calculator is running with a prompt `>`
     When the user enters `5` and hits enter
     Then they see the prompt move to the next line
@@ -188,7 +188,7 @@ Feature: CLI Calculator
     Then they see the result `2` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Entering minus at minus operator prompt
+  ✓ Scenario: Entering minus at minus operator prompt
     Given the calculator is running with a prompt `-`
     When the user enters `-`
     Then they see that the operator is still `-`
