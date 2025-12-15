@@ -259,7 +259,7 @@ Feature: CLI Calculator
     When the user enters `,`
     Then they see the invalid character indicator
 
-  Scenario: Backspace deletes characters from input
+  ✓ Scenario: Backspace deletes characters from input
     Given the calculator is running with a prompt `>`
     And the user has entered `123`
     When the user presses backspace
@@ -269,7 +269,7 @@ Feature: CLI Calculator
     When the user presses backspace
     Then they see an empty input at the prompt `>`
 
-  Scenario: Backspace from operator prompt reverts to value prompt
+  ✓ Scenario: Backspace from operator prompt reverts to value prompt
     Given the calculator is running with a prompt `+`
     And the user has entered `5` and then `+`
     When the user presses backspace
