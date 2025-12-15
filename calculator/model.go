@@ -84,7 +84,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				// Calculate result
 				result := m.calculate()
 				m.history = append(m.history, m.prompt+" "+m.input)
-				m.history = append(m.history, result)
+				m.history = append(m.history, "= "+result)
 
 				// Reset for next calculation
 				m.prompt = ">"

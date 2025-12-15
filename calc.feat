@@ -23,6 +23,7 @@ Feature: CLI Calculator
     And the user has entered `5` and then `+`
     When the user enters `3` and hits enter
     Then they see the result `8` on the next line
+    And the result has a prompt of `=`
     And they see the prompt `>` on the following line
 
   ✓ Scenario: Exit the calculator
@@ -37,6 +38,7 @@ Feature: CLI Calculator
     Then they see the prompt change to `-`
     When the user enters `3` and hits enter
     Then they see the result `7` on the next line
+    And the result has a prompt of `=`
     And they see the prompt `>` on the following line
 
   ✓ Scenario: Multiply two numbers
@@ -46,6 +48,7 @@ Feature: CLI Calculator
     Then they see the prompt change to `*`
     When the user enters `5` and hits enter
     Then they see the result `20` on the next line
+    And the result has a prompt of `=`
     And they see the prompt `>` on the following line
 
   ✓ Scenario: Floating point division
@@ -55,6 +58,7 @@ Feature: CLI Calculator
     Then they see the prompt change to `/`
     When the user enters `4` and hits enter
     Then they see the result `2.5` on the next line
+    And the result has a prompt of `=`
     And they see the prompt `>` on the following line
 
   ✓ Scenario: Integer division
@@ -66,6 +70,7 @@ Feature: CLI Calculator
     Then they see the prompt change to `//`
     When the user enters `3` and hits enter
     Then they see the result `3` on the next line
+    And the result has a prompt of `=`
     And they see the prompt `>` on the following line
 
   ✓ Scenario: Chain calculations using previous result
@@ -76,6 +81,7 @@ Feature: CLI Calculator
     Then they see the prompt change to `*`
     When the user enters `2` and hits enter
     Then they see the result `16` on the next line
+    And the result has a prompt of `=`
     And they see the prompt `>` on the following line
 
   ✓ Scenario: Change operator before entering second value
@@ -87,6 +93,7 @@ Feature: CLI Calculator
     Then they see the prompt change to `-` (or any operator)
     When the user enters `3` and hits enter
     Then they see the result `2` on the next line
+    And the result has a prompt of `=`
     And they see the prompt `>` on the following line
 
   ✓ Scenario: Entering operator after value without hitting enter
