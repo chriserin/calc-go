@@ -796,3 +796,53 @@ func TestScenarioSecondDecimalPointInvalid(t *testing.T) {
 		t.Errorf("Expected input still '5.5', got: %s", m.input)
 	}
 }
+
+func TestScenarioChainMultipleOperandsAndOperations(t *testing.T) {
+	m := New()
+
+	// User enters '5'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+
+	// User enters '+' (auto-submit)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// Should be at '+' prompt
+	if m.prompt != "+" {
+		t.Errorf("Expected prompt '+', got: %s", m.prompt)
+	}
+
+	// User enters '5'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+
+	// User enters '+' again (should calculate 5+5=10 and continue)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// Should show result '10' in history
+	view := m.View()
+	if !strings.Contains(view, "= 10") {
+		t.Errorf("Expected result '= 10' in view, got: %s", view)
+	}
+
+	// Should be at '+' prompt
+	if m.prompt != "+" {
+		t.Errorf("Expected prompt '+', got: %s", m.prompt)
+	}
+
+	// User enters '5'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+
+	// User enters '='
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'='}})
+	m = updated.(Model)
+
+	// Should show result '15'
+	view = m.View()
+	if !strings.Contains(view, "= 15") {
+		t.Errorf("Expected result '= 15' in view, got: %s", view)
+	}
+}

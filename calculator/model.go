@@ -162,7 +162,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					}
 
 					// Clear invalid indicator on valid input
-					if m.showInvalidIndicator && (isNumeric(char) || (isOperator(char) && m.input == "") || (char == "=" && m.input != "") || (char == "/" && m.operator == "/" && m.input == "") || isDecimalPoint(char)) {
+					if m.showInvalidIndicator && (isNumeric(char) || isOperator(char) || (char == "=" && m.input != "") || (char == "/" && m.operator == "/" && m.input == "") || isDecimalPoint(char)) {
 						m.showInvalidIndicator = false
 					}
 
@@ -184,6 +184,17 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						// Check for double slash
 						m.operator = "//"
 						m.prompt = "//"
+					} else if isOperator(char) && m.input != "" {
+						// Chain calculation: calculate current result and continue with new operator
+						result := m.calculate()
+						m.history = append(m.history, m.prompt+" "+m.input)
+						m.history = append(m.history, "= "+result)
+						m.firstValue = result
+						m.operator = char
+						m.prompt = char
+						m.input = ""
+						m.lastResult = result
+						// Stay in stateWaitingSecondValue
 					} else if isOperator(char) && m.input == "" {
 						// Change operator before entering second value
 						m.operator = char
