@@ -105,8 +105,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.showInvalidIndicator = false
 					}
 
-					// Check if operator entered with input (auto-submit value)
-					if isOperator(char) && m.input != "" {
+					// Check if minus entered as first character (negative number)
+					if char == "-" && m.input == "" {
+						// Accept minus as first character for negative number
+						m.input += char
+					} else if isOperator(char) && m.input != "" {
+						// Check if operator entered with input (auto-submit value)
 						// Move current input to history and transition to operator state
 						m.history = append(m.history, m.prompt+" "+m.input)
 						m.firstValue = m.input

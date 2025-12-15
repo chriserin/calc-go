@@ -690,3 +690,78 @@ func TestScenarioCalculateWithDecimalNumbers(t *testing.T) {
 		t.Errorf("Expected result '7.8' in view, got: %s", view)
 	}
 }
+
+func TestScenarioEnterNegativeNumber(t *testing.T) {
+	m := New()
+
+	// User enters '-5'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'-'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+
+	// Check input is '-5'
+	if m.input != "-5" {
+		t.Errorf("Expected input '-5', got: %s", m.input)
+	}
+
+	// Hit enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Enter '+'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// User enters '3'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'3'}})
+	m = updated.(Model)
+
+	// Hit enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Result should be -2
+	view := m.View()
+	if !strings.Contains(view, "-2") {
+		t.Errorf("Expected result '-2' in view, got: %s", view)
+	}
+}
+
+func TestScenarioMinusAtMinusOperatorPrompt(t *testing.T) {
+	m := New()
+
+	// User enters '5' and hits enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Enter '-' operator
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'-'}})
+	m = updated.(Model)
+
+	// Verify prompt is '-'
+	if m.prompt != "-" {
+		t.Errorf("Expected prompt '-', got: %s", m.prompt)
+	}
+
+	// Enter '-' again
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'-'}})
+	m = updated.(Model)
+
+	// Operator should still be '-'
+	if m.operator != "-" {
+		t.Errorf("Expected operator still '-', got: %s", m.operator)
+	}
+
+	// Input should be empty (no character added)
+	if m.input != "" {
+		t.Errorf("Expected input to be empty, got: %s", m.input)
+	}
+
+	// Should still be at operator prompt
+	if m.prompt != "-" {
+		t.Errorf("Expected prompt still '-', got: %s", m.prompt)
+	}
+}
