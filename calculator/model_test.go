@@ -765,3 +765,34 @@ func TestScenarioMinusAtMinusOperatorPrompt(t *testing.T) {
 		t.Errorf("Expected prompt still '-', got: %s", m.prompt)
 	}
 }
+
+func TestScenarioSecondDecimalPointInvalid(t *testing.T) {
+	m := New()
+
+	// User enters '5.5'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'.'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+
+	// Verify input is '5.5'
+	if m.input != "5.5" {
+		t.Errorf("Expected input '5.5', got: %s", m.input)
+	}
+
+	// User enters another '.'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'.'}})
+	m = updated.(Model)
+
+	// Should show invalid indicator
+	if !m.showInvalidIndicator {
+		t.Error("Expected invalid indicator to be shown")
+	}
+
+	// Input should still be '5.5' (decimal point not added)
+	if m.input != "5.5" {
+		t.Errorf("Expected input still '5.5', got: %s", m.input)
+	}
+}
