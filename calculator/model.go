@@ -170,13 +170,22 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					}
 
 					// Clear invalid indicator on valid input
-					if m.showInvalidIndicator && (isNumeric(char) || isOperator(char) || (char == "=" && m.input != "") || (char == "/" && m.operator == "/" && m.input == "") || isDecimalPoint(char)) {
+					if m.showInvalidIndicator && (isNumeric(char) || isOperator(char) || char == "=" || (char == "/" && m.operator == "/" && m.input == "") || isDecimalPoint(char)) {
 						m.showInvalidIndicator = false
 					}
 
 					// Check for equals to trigger calculation
 					if char == "=" && m.input != "" {
 						m.completeCalculation(true, "")
+					} else if char == "=" && m.input == "" {
+						// Show accumulated total when equals pressed without second value
+						m.history = append(m.history, "= "+m.firstValue)
+						m.prompt = ">"
+						m.input = ""
+						m.lastResult = m.firstValue
+						m.firstValue = ""
+						m.operator = ""
+						m.currentState = stateWaitingFirstValue
 					} else if char == "/" && m.operator == "/" && m.input == "" {
 						// Check for double slash
 						m.operator = "//"

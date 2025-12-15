@@ -1108,3 +1108,48 @@ func TestScenarioBackspaceFromOperatorPrompt(t *testing.T) {
 		t.Errorf("Expected state stateWaitingOperator, got: %v", m.currentState)
 	}
 }
+
+func TestScenarioTotalValuesAfterOperatorPrompt(t *testing.T) {
+	m := New()
+
+	// User enters '5'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+
+	// User enters '+' (auto-submit)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// Should be at '+' prompt
+	if m.prompt != "+" {
+		t.Errorf("Expected prompt '+', got: %s", m.prompt)
+	}
+
+	// User enters '5'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+
+	// User enters '+' again (chain calculation)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// Should be at '+' prompt, firstValue should be 10 (5+5)
+	if m.prompt != "+" {
+		t.Errorf("Expected prompt '+', got: %s", m.prompt)
+	}
+
+	// User enters '=' without entering a second value
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'='}})
+	m = updated.(Model)
+
+	// Should show result '10'
+	view := m.View()
+	if !strings.Contains(view, "= 10") {
+		t.Errorf("Expected result '= 10' in view, got: %s", view)
+	}
+
+	// Should be back at initial state
+	if m.prompt != ">" {
+		t.Errorf("Expected prompt '>', got: %s", m.prompt)
+	}
+}
