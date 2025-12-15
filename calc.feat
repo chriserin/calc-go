@@ -158,7 +158,7 @@ Feature: CLI Calculator
     Then they see the result `1.666...` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Calculate with decimal numbers
+  ✓ Scenario: Calculate with decimal numbers
     Given the calculator is running with a prompt `>`
     When the user enters `5.5` and hits enter
     Then they see the prompt move to the next line

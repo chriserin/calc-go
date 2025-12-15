@@ -647,3 +647,46 @@ func TestScenarioApplicationFocusPromptIndication(t *testing.T) {
 		t.Errorf("Expected cursor '_' in view when refocused, got: %s", view)
 	}
 }
+
+func TestScenarioCalculateWithDecimalNumbers(t *testing.T) {
+	m := New()
+
+	// User enters '5.5'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'.'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+
+	// Check input contains '5.5'
+	if m.input != "5.5" {
+		t.Errorf("Expected input '5.5', got: %s", m.input)
+	}
+
+	// Hit enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Enter '+'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// User enters '2.3'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'2'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'.'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'3'}})
+	m = updated.(Model)
+
+	// Hit enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Result should be 7.8
+	view := m.View()
+	if !strings.Contains(view, "7.8") {
+		t.Errorf("Expected result '7.8' in view, got: %s", view)
+	}
+}

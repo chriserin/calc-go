@@ -101,7 +101,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 				if m.currentState == stateWaitingFirstValue {
 					// Clear invalid indicator on any valid input
-					if m.showInvalidIndicator && (isNumeric(char) || isOperator(char)) {
+					if m.showInvalidIndicator && (isNumeric(char) || isOperator(char) || isDecimalPoint(char)) {
 						m.showInvalidIndicator = false
 					}
 
@@ -123,7 +123,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					} else if isNumeric(char) {
 						// Accept numeric input
 						m.input += char
-					} else if !isOperator(char) && !isNumeric(char) {
+					} else if isDecimalPoint(char) && canAcceptDecimalPoint(m.input) {
+						// Accept decimal point if not already present
+						m.input += char
+					} else if isDecimalPoint(char) && !canAcceptDecimalPoint(m.input) {
+						// Second decimal point - show invalid indicator
+						m.showInvalidIndicator = true
+						return m, clearInvalidIndicatorAfter(2 * time.Second)
+					} else {
 						// Invalid character - show indicator
 						m.showInvalidIndicator = true
 						return m, clearInvalidIndicatorAfter(2 * time.Second)
@@ -146,12 +153,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					}
 				} else if m.currentState == stateWaitingSecondValue {
 					// Clear error on valid input
-					if m.showError && isNumeric(char) {
+					if m.showError && (isNumeric(char) || isDecimalPoint(char)) {
 						m.showError = false
 					}
 
 					// Clear invalid indicator on valid input
-					if m.showInvalidIndicator && (isNumeric(char) || (isOperator(char) && m.input == "") || (char == "=" && m.input != "") || (char == "/" && m.operator == "/" && m.input == "")) {
+					if m.showInvalidIndicator && (isNumeric(char) || (isOperator(char) && m.input == "") || (char == "=" && m.input != "") || (char == "/" && m.operator == "/" && m.input == "") || isDecimalPoint(char)) {
 						m.showInvalidIndicator = false
 					}
 
@@ -180,6 +187,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					} else if isNumeric(char) {
 						// Accept numeric input for second value
 						m.input += char
+					} else if isDecimalPoint(char) && canAcceptDecimalPoint(m.input) {
+						// Accept decimal point if not already present
+						m.input += char
+					} else if isDecimalPoint(char) && !canAcceptDecimalPoint(m.input) {
+						// Second decimal point - show invalid indicator
+						m.showInvalidIndicator = true
+						return m, clearInvalidIndicatorAfter(2 * time.Second)
 					} else {
 						// Invalid character - show indicator
 						m.showInvalidIndicator = true
@@ -240,6 +254,14 @@ func isNumeric(s string) bool {
 
 func isOperator(s string) bool {
 	return s == "+" || s == "-" || s == "*" || s == "/"
+}
+
+func isDecimalPoint(s string) bool {
+	return s == "."
+}
+
+func canAcceptDecimalPoint(input string) bool {
+	return !strings.Contains(input, ".")
 }
 
 func (m Model) calculate() string {
