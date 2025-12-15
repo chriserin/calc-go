@@ -200,6 +200,21 @@ Feature: CLI Calculator
     When the user enters `.`
     Then they see the invalid character indicator
 
+  ✓ Scenario: Chain multiple operands and operations
+    Given the calculator is running with a prompt `>`
+    When the user enters `5`
+    And the user enters `+`
+    Then they see the prompt move to the next line
+    And the prompt is `+`
+    When the user enters `5`
+    And the user enters `+`
+    Then they see the prompt move to the next line
+    And the prompt is `+`
+    When the user enters `5`
+    and the user enters `=`
+    Then they see the result `15` on the next line
+    and the prompt is `=`
+
   Scenario: Valid comma as thousand separator
     Given the calculator is running with a prompt `>`
     When the user enters `1,000` and hits enter
