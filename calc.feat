@@ -10,6 +10,7 @@ Feature: CLI Calculator
     Given the calculator is running with a prompt `>`
     When the user enters `5` and hits enter
     Then they see the prompt move to the next line
+    And the `>` prompt for this first line is no longer visible
 
   ✓ Scenario: Enter an operator
     Given the calculator is running with a prompt `>`
@@ -111,7 +112,18 @@ Feature: CLI Calculator
     And after 2 seconds the symbol disappears
     And they see the prompt `>`
 
-  Scenario: Invalid character indicator clears on valid input
+  Scenario: Application focus prompt indication
+    Given the calculator is running with a normal color prompt `>`
+    When the application has foucs
+    Then the prompt is displayed as `>` and an underscore cursor is displayed in the input area
+    When the application loses focus
+    Then the prompt changes to a greyed-out`>`
+    And no cursor is displayed in the input area
+    When the application regains focus
+    Then the prompt changes back to normal color `>`
+    And the underscore cursor is displayed in the input area
+
+  ✓ Scenario: Invalid character indicator clears on valid input
     Given the calculator is running with a prompt `>`
     When the user enters an invalid character `a`
     Then the character is not displayed
@@ -120,7 +132,7 @@ Feature: CLI Calculator
     Then the symbol `x` disappears
     And they see `5` (or any valid character) displayed
 
-  Scenario: Invalid character at operator prompt
+  ✓ Scenario: Invalid character at operator prompt
     Given the calculator is running with a prompt `+`
     And the user has entered `5` and then `+`
     When the user enters an invalid character `z`
