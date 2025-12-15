@@ -346,3 +346,50 @@ func TestIsOperator(t *testing.T) {
 		}
 	}
 }
+
+func TestScenarioOperatorAfterValueWithoutEnter(t *testing.T) {
+	m := New()
+
+	// User enters '5' (but doesn't hit enter)
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+
+	// Verify input contains '5' and we're still on first line
+	view := m.View()
+	if !strings.Contains(view, "> 5") {
+		t.Errorf("Expected '> 5' in view, got: %s", view)
+	}
+
+	// User enters '+' operator
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// Verify that a new line is displayed and prompt changed to '+'
+	view = m.View()
+	lines := strings.Split(view, "\n")
+
+	if len(lines) < 2 {
+		t.Errorf("Expected at least 2 lines after entering operator, got: %s", view)
+	}
+
+	// First line should show the value we entered
+	if !strings.Contains(lines[0], "> 5") {
+		t.Errorf("Expected first line to contain '> 5', got: %s", lines[0])
+	}
+
+	// Second line should have the operator prompt
+	if !strings.Contains(lines[1], "+") {
+		t.Errorf("Expected second line to have '+' prompt, got: %s", lines[1])
+	}
+
+	// Verify we can now enter the second value and calculate
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'3'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	view = m.View()
+	if !strings.Contains(view, "8") {
+		t.Errorf("Expected result '8', got: %s", view)
+	}
+}

@@ -70,8 +70,17 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				char := msg.String()
 
 				if m.currentState == stateWaitingFirstValue {
-					// Check if operator entered with lastResult available (chain calculation)
-					if isOperator(char) && m.input == "" && m.lastResult != "" {
+					// Check if operator entered with input (auto-submit value)
+					if isOperator(char) && m.input != "" {
+						// Move current input to history and transition to operator state
+						m.history = append(m.history, m.prompt+" "+m.input)
+						m.firstValue = m.input
+						m.input = ""
+						m.operator = char
+						m.prompt = char
+						m.currentState = stateWaitingSecondValue
+					} else if isOperator(char) && m.input == "" && m.lastResult != "" {
+						// Check if operator entered with lastResult available (chain calculation)
 						m.firstValue = m.lastResult
 						m.operator = char
 						m.prompt = char
