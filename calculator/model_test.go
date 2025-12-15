@@ -601,3 +601,49 @@ func TestScenarioDivisionByZeroWithRecovery(t *testing.T) {
 		t.Errorf("Expected prompt to be '>', got: %s", m.prompt)
 	}
 }
+
+func TestScenarioApplicationFocusPromptIndication(t *testing.T) {
+	m := New()
+
+	// Initially focused
+	if !m.focused {
+		t.Error("Expected calculator to start focused")
+	}
+
+	// View should show cursor when focused
+	view := m.View()
+	if !strings.Contains(view, "_") {
+		t.Errorf("Expected cursor '_' in view when focused, got: %s", view)
+	}
+
+	// Application loses focus
+	updated, _ := m.Update(tea.BlurMsg{})
+	m = updated.(Model)
+
+	// Should be unfocused
+	if m.focused {
+		t.Error("Expected focused to be false after blur")
+	}
+
+	// View should not show cursor and prompt should be greyed out
+	view = m.View()
+	if strings.Contains(view, "_") {
+		t.Errorf("Expected no cursor in view when blurred, got: %s", view)
+	}
+	// Check for grey color code (we'll verify styling in the view)
+
+	// Application regains focus
+	updated, _ = m.Update(tea.FocusMsg{})
+	m = updated.(Model)
+
+	// Should be focused again
+	if !m.focused {
+		t.Error("Expected focused to be true after focus msg")
+	}
+
+	// View should show cursor again
+	view = m.View()
+	if !strings.Contains(view, "_") {
+		t.Errorf("Expected cursor '_' in view when refocused, got: %s", view)
+	}
+}

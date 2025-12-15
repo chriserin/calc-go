@@ -112,7 +112,7 @@ Feature: CLI Calculator
     And after 2 seconds the symbol disappears
     And they see the prompt `>`
 
-  Scenario: Application focus prompt indication
+  ✓ Scenario: Application focus prompt indication
     Given the calculator is running with a normal color prompt `>`
     When the application has foucs
     Then the prompt is displayed as `>` and an underscore cursor is displayed in the input area

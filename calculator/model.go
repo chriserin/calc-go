@@ -6,6 +6,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 )
 
 type state int
@@ -18,6 +19,11 @@ const (
 
 type clearInvalidIndicatorMsg struct{}
 
+var (
+	promptStyle       = lipgloss.NewStyle()
+	blurredPromptStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("240"))
+)
+
 type Model struct {
 	prompt               string
 	input                string
@@ -28,6 +34,7 @@ type Model struct {
 	lastResult           string
 	showInvalidIndicator bool
 	showError            bool
+	focused              bool
 }
 
 func New() Model {
@@ -35,6 +42,7 @@ func New() Model {
 		prompt:       ">",
 		input:        "",
 		currentState: stateWaitingFirstValue,
+		focused:      true,
 	}
 }
 
@@ -44,6 +52,12 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tea.FocusMsg:
+		m.focused = true
+		return m, nil
+	case tea.BlurMsg:
+		m.focused = false
+		return m, nil
 	case clearInvalidIndicatorMsg:
 		m.showInvalidIndicator = false
 		return m, nil
@@ -193,8 +207,14 @@ func (m Model) View() string {
 		output.WriteString(line + "\n")
 	}
 
-	// Show current prompt and input
-	output.WriteString(m.prompt + " " + m.input)
+	// Show current prompt and input with focus styling
+	if m.focused {
+		// Normal color prompt
+		output.WriteString(promptStyle.Render(m.prompt) + " " + m.input)
+	} else {
+		// Greyed-out prompt when not focused
+		output.WriteString(blurredPromptStyle.Render(m.prompt) + " " + m.input)
+	}
 
 	// Show error message
 	if m.showError {
@@ -204,6 +224,11 @@ func (m Model) View() string {
 	// Show invalid character indicator
 	if m.showInvalidIndicator {
 		output.WriteString(" x")
+	}
+
+	// Show cursor when focused
+	if m.focused {
+		output.WriteString("_")
 	}
 
 	return output.String()
