@@ -194,7 +194,7 @@ Feature: CLI Calculator
     Then they see that the operator is still `-`
     And no character has been added to the input
 
-  Scenario: Second decimal point treated as invalid
+  ✓ Scenario: Second decimal point treated as invalid
     Given the calculator is running with a prompt `>`
     And the user has entered `5.5`
     When the user enters `.`
