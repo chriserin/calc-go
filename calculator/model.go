@@ -65,6 +65,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "ctrl+c":
 			return m, tea.Quit
+		case "backspace":
+			// Handle backspace
+			if m.input != "" {
+				// Delete last character from input
+				m.input = m.input[:len(m.input)-1]
+			} else if m.currentState == stateWaitingSecondValue {
+				// Backspace from operator prompt with empty input - revert to operator state
+				m.prompt = ">"
+				m.operator = ""
+				m.currentState = stateWaitingOperator
+			}
+			return m, nil
 		case "enter":
 			if m.currentState == stateWaitingFirstValue && m.input != "" {
 				// Move to waiting for operator

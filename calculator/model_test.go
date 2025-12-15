@@ -1028,3 +1028,83 @@ func TestScenarioInvalidSecondCommaMoreThanThreeDigits(t *testing.T) {
 		t.Errorf("Expected input '1,0000', got: %s", m.input)
 	}
 }
+
+func TestScenarioBackspaceDeletesCharacters(t *testing.T) {
+	m := New()
+
+	// User enters '123'
+	for _, r := range []rune{'1', '2', '3'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+
+	// Verify input is '123'
+	if m.input != "123" {
+		t.Errorf("Expected input '123', got: %s", m.input)
+	}
+
+	// Press backspace
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	m = updated.(Model)
+
+	// Should show '12'
+	if m.input != "12" {
+		t.Errorf("Expected input '12', got: %s", m.input)
+	}
+
+	// Press backspace again
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	m = updated.(Model)
+
+	// Should show '1'
+	if m.input != "1" {
+		t.Errorf("Expected input '1', got: %s", m.input)
+	}
+
+	// Press backspace again
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	m = updated.(Model)
+
+	// Should be empty
+	if m.input != "" {
+		t.Errorf("Expected input empty, got: %s", m.input)
+	}
+
+	// Should still be at '>' prompt
+	if m.prompt != ">" {
+		t.Errorf("Expected prompt '>', got: %s", m.prompt)
+	}
+}
+
+func TestScenarioBackspaceFromOperatorPrompt(t *testing.T) {
+	m := New()
+
+	// User enters '5' and hits enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Enter '+'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// Verify at '+' prompt
+	if m.prompt != "+" {
+		t.Errorf("Expected prompt '+', got: %s", m.prompt)
+	}
+
+	// Press backspace
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	m = updated.(Model)
+
+	// Should revert to '>' prompt on same line
+	if m.prompt != ">" {
+		t.Errorf("Expected prompt '>', got: %s", m.prompt)
+	}
+
+	// Should be back at stateWaitingOperator
+	if m.currentState != stateWaitingOperator {
+		t.Errorf("Expected state stateWaitingOperator, got: %v", m.currentState)
+	}
+}
