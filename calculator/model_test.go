@@ -458,6 +458,33 @@ func TestScenarioBackspaceAfterFirstOperand(t *testing.T) {
 	}
 }
 
+func TestScenarioInvalidSecondLeadingZero(t *testing.T) {
+	m := New()
+
+	// User enters '0'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'0'}})
+	m = updated.(Model)
+
+	// Should have '0' in input
+	if m.input != "0" {
+		t.Errorf("Expected input '0', got: %s", m.input)
+	}
+
+	// User enters another '0'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'0'}})
+	m = updated.(Model)
+
+	// Second '0' should not be added
+	if m.input != "0" {
+		t.Errorf("Expected input to remain '0', got: %s", m.input)
+	}
+
+	// Should show input highlight feedback
+	if !m.showInputHighlight {
+		t.Errorf("Expected showInputHighlight to be true")
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string

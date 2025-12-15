@@ -18,6 +18,7 @@ const (
 )
 
 type clearInvalidIndicatorMsg struct{}
+type clearInputHighlightMsg struct{}
 
 var (
 	promptStyle       = lipgloss.NewStyle()
@@ -37,6 +38,7 @@ type Model struct {
 	lastSecondValue      string
 	showInvalidIndicator bool
 	showError            bool
+	showInputHighlight   bool
 	focused              bool
 }
 
@@ -63,6 +65,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case clearInvalidIndicatorMsg:
 		m.showInvalidIndicator = false
+		return m, nil
+	case clearInputHighlightMsg:
+		m.showInputHighlight = false
 		return m, nil
 	case tea.KeyMsg:
 		switch msg.String() {
@@ -174,6 +179,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.prompt = char
 						m.currentState = stateWaitingSecondValue
 					} else if isNumeric(char) {
+						// Check for invalid second leading zero
+						if m.input == "0" && char == "0" {
+							m.showInputHighlight = true
+							return m, clearInputHighlightAfter(2 * time.Second)
+						}
 						// Accept numeric input
 						m.input += char
 					} else if isDecimalPoint(char) {
@@ -244,6 +254,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.operator = char
 						m.prompt = char
 					} else if isNumeric(char) {
+						// Check for invalid second leading zero
+						if m.input == "0" && char == "0" {
+							m.showInputHighlight = true
+							return m, clearInputHighlightAfter(2 * time.Second)
+						}
 						// Accept numeric input for second value
 						m.input += char
 					} else if isDecimalPoint(char) {
@@ -267,6 +282,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func clearInvalidIndicatorAfter(duration time.Duration) tea.Cmd {
 	return tea.Tick(duration, func(t time.Time) tea.Msg {
 		return clearInvalidIndicatorMsg{}
+	})
+}
+
+func clearInputHighlightAfter(duration time.Duration) tea.Cmd {
+	return tea.Tick(duration, func(t time.Time) tea.Msg {
+		return clearInputHighlightMsg{}
 	})
 }
 
@@ -325,12 +346,21 @@ func (m Model) View() string {
 	}
 
 	// Show current prompt and input with focus styling
+	var inputDisplay string
+	if m.showInputHighlight {
+		// Highlight input with background color
+		highlightStyle := lipgloss.NewStyle().Background(lipgloss.Color("240"))
+		inputDisplay = highlightStyle.Render(m.input)
+	} else {
+		inputDisplay = m.input
+	}
+
 	if m.focused {
 		// Normal color prompt
-		output.WriteString(promptStyle.Render(m.prompt) + " " + m.input)
+		output.WriteString(promptStyle.Render(m.prompt) + " " + inputDisplay)
 	} else {
 		// Greyed-out prompt when not focused
-		output.WriteString(blurredPromptStyle.Render(m.prompt) + " " + m.input)
+		output.WriteString(blurredPromptStyle.Render(m.prompt) + " " + inputDisplay)
 	}
 
 	// Show error message

@@ -312,7 +312,7 @@ Feature: CLI Calculator
     Then they see just one prompt `>`
     And they see `5` displayed in the input
 
-  Scenario: Valid leading zero before decimal
+  ✓ Scenario: Valid leading zero before decimal
     Given the calculator is running with a prompt `>`
     When the user enters `0.5` and hits enter
     Then they see the prompt move to the next line
