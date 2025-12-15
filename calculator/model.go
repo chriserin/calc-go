@@ -106,13 +106,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						return m, clearInvalidIndicatorAfter(2 * time.Second)
 					}
 				} else if m.currentState == stateWaitingOperator {
+					// Clear invalid indicator on valid input
+					if m.showInvalidIndicator && isOperator(char) {
+						m.showInvalidIndicator = false
+					}
+
 					// Accept operator
 					if isOperator(char) {
 						m.operator = char
 						m.prompt = char
 						m.currentState = stateWaitingSecondValue
+					} else {
+						// Invalid character - show indicator
+						m.showInvalidIndicator = true
+						return m, clearInvalidIndicatorAfter(2 * time.Second)
 					}
 				} else if m.currentState == stateWaitingSecondValue {
+					// Clear invalid indicator on valid input
+					if m.showInvalidIndicator && (isNumeric(char) || (isOperator(char) && m.input == "") || (char == "=" && m.input != "") || (char == "/" && m.operator == "/" && m.input == "")) {
+						m.showInvalidIndicator = false
+					}
+
 					// Check for equals to trigger calculation
 					if char == "=" && m.input != "" {
 						// Calculate result and show with '=' prompt
@@ -138,6 +152,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					} else if isNumeric(char) {
 						// Accept numeric input for second value
 						m.input += char
+					} else {
+						// Invalid character - show indicator
+						m.showInvalidIndicator = true
+						return m, clearInvalidIndicatorAfter(2 * time.Second)
 					}
 				}
 			}

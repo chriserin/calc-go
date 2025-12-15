@@ -469,3 +469,63 @@ func TestScenarioInvalidCharacterAtValuePrompt(t *testing.T) {
 		t.Error("Expected a command to clear indicator")
 	}
 }
+
+func TestScenarioInvalidCharacterAtOperatorPrompt(t *testing.T) {
+	m := New()
+
+	// User enters '5' and hits enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Now at operator prompt, enter invalid character 'z'
+	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'z'}})
+	m = updated.(Model)
+
+	// Invalid indicator should be shown
+	if !m.showInvalidIndicator {
+		t.Error("Expected showInvalidIndicator to be true at operator prompt")
+	}
+
+	// View should show 'x' indicator
+	view := m.View()
+	if !strings.Contains(view, "x") {
+		t.Errorf("Expected 'x' indicator in view at operator prompt, got: %s", view)
+	}
+
+	// Should return a command to clear the indicator
+	if cmd == nil {
+		t.Error("Expected a command to clear indicator at operator prompt")
+	}
+}
+
+func TestScenarioInvalidCharacterAtSecondValuePrompt(t *testing.T) {
+	m := New()
+
+	// User enters '5' and then '+'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// Now at second value prompt, enter invalid character 'x'
+	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'x'}})
+	m = updated.(Model)
+
+	// Invalid indicator should be shown
+	if !m.showInvalidIndicator {
+		t.Error("Expected showInvalidIndicator to be true at second value prompt")
+	}
+
+	// View should show 'x' indicator
+	view := m.View()
+	if !strings.Contains(view, "x") {
+		t.Errorf("Expected 'x' indicator in view at second value prompt, got: %s", view)
+	}
+
+	// Should return a command to clear the indicator
+	if cmd == nil {
+		t.Error("Expected a command to clear indicator at second value prompt")
+	}
+}
