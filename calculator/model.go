@@ -127,17 +127,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					} else if isNumeric(char) {
 						// Accept numeric input
 						m.input += char
-					} else if isDecimalPoint(char) && canAcceptDecimalPoint(m.input) {
-						// Accept decimal point if not already present
-						m.input += char
-					} else if isDecimalPoint(char) && !canAcceptDecimalPoint(m.input) {
-						// Second decimal point - show invalid indicator
-						m.showInvalidIndicator = true
-						return m, clearInvalidIndicatorAfter(2 * time.Second)
+					} else if isDecimalPoint(char) {
+						return m.handleDecimalPoint()
 					} else {
-						// Invalid character - show indicator
-						m.showInvalidIndicator = true
-						return m, clearInvalidIndicatorAfter(2 * time.Second)
+						return m.handleInvalidCharacter()
 					}
 				} else if m.currentState == stateWaitingOperator {
 					// Clear invalid indicator on valid input
@@ -151,9 +144,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.prompt = char
 						m.currentState = stateWaitingSecondValue
 					} else {
-						// Invalid character - show indicator
-						m.showInvalidIndicator = true
-						return m, clearInvalidIndicatorAfter(2 * time.Second)
+						return m.handleInvalidCharacter()
 					}
 				} else if m.currentState == stateWaitingSecondValue {
 					// Clear error on valid input
@@ -168,31 +159,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 					// Check for equals to trigger calculation
 					if char == "=" && m.input != "" {
-						// Calculate result and show with '=' prompt
-						result := m.calculate()
-						m.history = append(m.history, m.prompt+" "+m.input)
-						m.history = append(m.history, "= "+result)
-
-						// Reset for next calculation
-						m.prompt = ">"
-						m.input = ""
-						m.firstValue = ""
-						m.operator = ""
-						m.lastResult = result
-						m.currentState = stateWaitingFirstValue
+						m.completeCalculation(true, "")
 					} else if char == "/" && m.operator == "/" && m.input == "" {
 						// Check for double slash
 						m.operator = "//"
 						m.prompt = "//"
 					} else if isOperator(char) && m.input != "" {
 						// Chain calculation: calculate internally but don't show intermediate result
-						result := m.calculate()
-						m.history = append(m.history, m.prompt+" "+m.input)
-						m.firstValue = result
-						m.operator = char
-						m.prompt = char
-						m.input = ""
-						// Stay in stateWaitingSecondValue
+						m.completeCalculation(false, char)
 					} else if isOperator(char) && m.input == "" {
 						// Change operator before entering second value
 						m.operator = char
@@ -200,17 +174,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					} else if isNumeric(char) {
 						// Accept numeric input for second value
 						m.input += char
-					} else if isDecimalPoint(char) && canAcceptDecimalPoint(m.input) {
-						// Accept decimal point if not already present
-						m.input += char
-					} else if isDecimalPoint(char) && !canAcceptDecimalPoint(m.input) {
-						// Second decimal point - show invalid indicator
-						m.showInvalidIndicator = true
-						return m, clearInvalidIndicatorAfter(2 * time.Second)
+					} else if isDecimalPoint(char) {
+						return m.handleDecimalPoint()
 					} else {
-						// Invalid character - show indicator
-						m.showInvalidIndicator = true
-						return m, clearInvalidIndicatorAfter(2 * time.Second)
+						return m.handleInvalidCharacter()
 					}
 				}
 			}
@@ -224,6 +191,46 @@ func clearInvalidIndicatorAfter(duration time.Duration) tea.Cmd {
 	return tea.Tick(duration, func(t time.Time) tea.Msg {
 		return clearInvalidIndicatorMsg{}
 	})
+}
+
+// completeCalculation performs calculation and updates model state
+// If showResult is true, adds result line to history and resets to initial state
+// If showResult is false, continues chaining with the result as new firstValue
+func (m *Model) completeCalculation(showResult bool, nextOperator string) {
+	result := m.calculate()
+	m.history = append(m.history, m.prompt+" "+m.input)
+
+	if showResult {
+		m.history = append(m.history, "= "+result)
+		m.prompt = ">"
+		m.input = ""
+		m.firstValue = ""
+		m.operator = ""
+		m.lastResult = result
+		m.currentState = stateWaitingFirstValue
+	} else {
+		m.firstValue = result
+		m.operator = nextOperator
+		m.prompt = nextOperator
+		m.input = ""
+	}
+}
+
+// handleDecimalPoint handles decimal point input
+func (m *Model) handleDecimalPoint() (Model, tea.Cmd) {
+	if canAcceptDecimalPoint(m.input) {
+		m.input += "."
+		return *m, nil
+	}
+	// Second decimal point - show invalid indicator
+	m.showInvalidIndicator = true
+	return *m, clearInvalidIndicatorAfter(2 * time.Second)
+}
+
+// handleInvalidCharacter shows invalid character indicator
+func (m *Model) handleInvalidCharacter() (Model, tea.Cmd) {
+	m.showInvalidIndicator = true
+	return *m, clearInvalidIndicatorAfter(2 * time.Second)
 }
 
 func (m Model) View() string {
