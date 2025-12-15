@@ -7,8 +7,8 @@ import (
 func TestAdd(t *testing.T) {
 	tests := []struct {
 		name string
-		a, b float64
-		want float64
+		a, b int64
+		want int64
 	}{
 		{"positive numbers", 5, 3, 8},
 		{"negative numbers", -5, -3, -8},
@@ -18,12 +18,12 @@ func TestAdd(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := Add(tt.a, tt.b)
+			got, err := Add(NewInteger(tt.a), NewInteger(tt.b))
 			if err != nil {
 				t.Errorf("Add(%v, %v) unexpected error: %v", tt.a, tt.b, err)
 			}
-			if got != tt.want {
-				t.Errorf("Add(%v, %v) = %v, want %v", tt.a, tt.b, got, tt.want)
+			if !got.IsInteger() || got.AsInt() != tt.want {
+				t.Errorf("Add(%v, %v) = %v, want %v", tt.a, tt.b, got.AsInt(), tt.want)
 			}
 		})
 	}
@@ -32,8 +32,8 @@ func TestAdd(t *testing.T) {
 func TestSubtract(t *testing.T) {
 	tests := []struct {
 		name string
-		a, b float64
-		want float64
+		a, b int64
+		want int64
 	}{
 		{"positive numbers", 10, 3, 7},
 		{"negative result", 5, 8, -3},
@@ -42,12 +42,12 @@ func TestSubtract(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := Subtract(tt.a, tt.b)
+			got, err := Subtract(NewInteger(tt.a), NewInteger(tt.b))
 			if err != nil {
 				t.Errorf("Subtract(%v, %v) unexpected error: %v", tt.a, tt.b, err)
 			}
-			if got != tt.want {
-				t.Errorf("Subtract(%v, %v) = %v, want %v", tt.a, tt.b, got, tt.want)
+			if !got.IsInteger() || got.AsInt() != tt.want {
+				t.Errorf("Subtract(%v, %v) = %v, want %v", tt.a, tt.b, got.AsInt(), tt.want)
 			}
 		})
 	}
@@ -56,8 +56,8 @@ func TestSubtract(t *testing.T) {
 func TestMultiply(t *testing.T) {
 	tests := []struct {
 		name string
-		a, b float64
-		want float64
+		a, b int64
+		want int64
 	}{
 		{"positive numbers", 4, 5, 20},
 		{"negative number", 5, -3, -15},
@@ -66,12 +66,12 @@ func TestMultiply(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := Multiply(tt.a, tt.b)
+			got, err := Multiply(NewInteger(tt.a), NewInteger(tt.b))
 			if err != nil {
 				t.Errorf("Multiply(%v, %v) unexpected error: %v", tt.a, tt.b, err)
 			}
-			if got != tt.want {
-				t.Errorf("Multiply(%v, %v) = %v, want %v", tt.a, tt.b, got, tt.want)
+			if !got.IsInteger() || got.AsInt() != tt.want {
+				t.Errorf("Multiply(%v, %v) = %v, want %v", tt.a, tt.b, got.AsInt(), tt.want)
 			}
 		})
 	}
@@ -91,13 +91,13 @@ func TestDivide(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := Divide(tt.a, tt.b)
+			got, err := Divide(NewFloat(tt.a), NewFloat(tt.b))
 			if (err != nil) != tt.wantErr {
 				t.Errorf("Divide(%v, %v) error = %v, wantErr %v", tt.a, tt.b, err, tt.wantErr)
 				return
 			}
-			if !tt.wantErr && got != tt.want {
-				t.Errorf("Divide(%v, %v) = %v, want %v", tt.a, tt.b, got, tt.want)
+			if !tt.wantErr && got.AsFloat() != tt.want {
+				t.Errorf("Divide(%v, %v) = %v, want %v", tt.a, tt.b, got.AsFloat(), tt.want)
 			}
 		})
 	}
@@ -106,8 +106,8 @@ func TestDivide(t *testing.T) {
 func TestIntegerDivide(t *testing.T) {
 	tests := []struct {
 		name    string
-		a, b    float64
-		want    float64
+		a, b    int64
+		want    int64
 		wantErr bool
 	}{
 		{"positive numbers", 10, 3, 3, false},
@@ -117,13 +117,13 @@ func TestIntegerDivide(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := IntegerDivide(tt.a, tt.b)
+			got, err := IntegerDivide(NewInteger(tt.a), NewInteger(tt.b))
 			if (err != nil) != tt.wantErr {
 				t.Errorf("IntegerDivide(%v, %v) error = %v, wantErr %v", tt.a, tt.b, err, tt.wantErr)
 				return
 			}
-			if !tt.wantErr && got != tt.want {
-				t.Errorf("IntegerDivide(%v, %v) = %v, want %v", tt.a, tt.b, got, tt.want)
+			if !tt.wantErr && got.AsInt() != tt.want {
+				t.Errorf("IntegerDivide(%v, %v) = %v, want %v", tt.a, tt.b, got.AsInt(), tt.want)
 			}
 		})
 	}

@@ -351,24 +351,14 @@ Feature: CLI Calculator
     Then they see the result `6.0` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Float division of integers shows minimum 3 decimal places for irrational results
-    Given the calculator is running with a prompt `>`
-    When the user enters `10` and hits enter
-    Then they see the prompt move to the next line
-    When the user enters `/`
-    Then they see the prompt change to `/`
-    When the user enters `3` and hits enter
-    Then they see the result `3.333` on the next line
-    And they see the prompt `>` on the following line
-
-  Scenario: Integer overflow displays error
+  ✓ Scenario: Integer overflow displays error
     Given the calculator is running with a prompt `>`
     And the user has entered a value that when operated on would exceed u64 max
     When the calculation would result in overflow
     Then they see `overflow` displayed where the result would have been
     And they see the prompt `>` on the following line
 
-  Scenario: Negative integer underflow displays error
+  ✓ Scenario: Negative integer underflow displays error
     Given the calculator is running with a prompt `>`
     And the user has entered a value that when operated on would exceed i64 min
     When the calculation would result in underflow

@@ -567,6 +567,35 @@ func TestScenarioTrailingZeros(t *testing.T) {
 	}
 }
 
+func TestScenarioOverflow(t *testing.T) {
+	m := New()
+
+	// Enter max int64 (9223372036854775807)
+	largeNum := "9223372036854775807"
+	for _, r := range largeNum {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// User enters '*'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'*'}})
+	m = updated.(Model)
+
+	// User enters '2' and hits enter - this will cause overflow
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'2'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Should display 'overflow'
+	view := m.View()
+	if !strings.Contains(view, "= overflow") {
+		t.Errorf("Expected result '= overflow', got: %s", view)
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string

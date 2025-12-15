@@ -481,7 +481,7 @@ func (m Model) calculate() string {
 		return "error"
 	}
 
-	var result float64
+	var result Number
 	switch m.operator {
 	case "+":
 		result, err = Add(first, second)
@@ -496,6 +496,9 @@ func (m Model) calculate() string {
 	}
 
 	if err != nil {
+		if err == ErrOverflow {
+			return "overflow"
+		}
 		return "error"
 	}
 
@@ -513,19 +516,22 @@ func (m Model) calculate() string {
 	return formatNumber(result, useCommas, maxDecimals)
 }
 
-func formatNumber(n float64, useCommas bool, decimalPlaces int) string {
+func formatNumber(n Number, useCommas bool, decimalPlaces int) string {
 	var result string
 
-	// Format with specified decimal places
-	if decimalPlaces > 0 {
+	// If it's an integer result, format as integer
+	if n.IsInteger() {
+		result = fmt.Sprintf("%d", n.AsInt())
+	} else if decimalPlaces > 0 {
+		// Format with specified decimal places
 		formatStr := fmt.Sprintf("%%.%df", decimalPlaces)
-		result = fmt.Sprintf(formatStr, n)
-	} else if n == float64(int64(n)) {
-		// Integer result when no decimal places specified
-		result = fmt.Sprintf("%d", int64(n))
+		result = fmt.Sprintf(formatStr, n.AsFloat())
+	} else if n.AsFloat() == float64(int64(n.AsFloat())) {
+		// Integer-valued float when no decimal places specified
+		result = fmt.Sprintf("%d", int64(n.AsFloat()))
 	} else {
 		// Use default formatting
-		result = fmt.Sprintf("%g", n)
+		result = fmt.Sprintf("%g", n.AsFloat())
 	}
 
 	// Add commas if requested and number is large enough
