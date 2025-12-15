@@ -366,6 +366,56 @@ func TestScenarioMultiplyByNegative(t *testing.T) {
 	}
 }
 
+func TestScenarioBackspaceAfterResult(t *testing.T) {
+	m := New()
+
+	// User enters '5' and hits enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// User enters '+'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// User enters '3' and hits enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'3'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Should see result 8 and be at '>' prompt
+	view := m.View()
+	if !strings.Contains(view, "= 8") {
+		t.Errorf("Expected result '= 8', got: %s", view)
+	}
+	if m.prompt != ">" {
+		t.Errorf("Expected prompt '>', got: %s", m.prompt)
+	}
+
+	// User presses backspace
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	m = updated.(Model)
+
+	// Should restore to '+' prompt with '3' in input
+	if m.prompt != "+" {
+		t.Errorf("Expected prompt '+', got: %s", m.prompt)
+	}
+	if m.input != "3" {
+		t.Errorf("Expected input '3', got: %s", m.input)
+	}
+	if m.firstValue != "5" {
+		t.Errorf("Expected firstValue '5', got: %s", m.firstValue)
+	}
+
+	// History should no longer contain result line
+	view = m.View()
+	if strings.Contains(view, "= 8") {
+		t.Errorf("Expected result line to be removed from view, got: %s", view)
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string

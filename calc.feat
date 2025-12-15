@@ -298,7 +298,7 @@ Feature: CLI Calculator
     Then they see the result `-15` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Backspace from empty prompt after result returns to second value
+  ✓ Scenario: Backspace from empty prompt after result returns to second value
     Given the calculator is running with a prompt `>`
     And the user has calculated `5 + 3` with result `8`
     When the user presses backspace

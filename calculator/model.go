@@ -32,6 +32,9 @@ type Model struct {
 	firstValue           string
 	operator             string
 	lastResult           string
+	lastFirstValue       string
+	lastOperator         string
+	lastSecondValue      string
 	showInvalidIndicator bool
 	showError            bool
 	focused              bool
@@ -75,6 +78,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.prompt = ">"
 				m.operator = ""
 				m.currentState = stateWaitingOperator
+			} else if m.currentState == stateWaitingFirstValue && m.lastOperator != "" {
+				// Backspace from empty prompt after result - restore previous calculation state
+				m.firstValue = m.lastFirstValue
+				m.operator = m.lastOperator
+				m.input = m.lastSecondValue
+				m.prompt = m.lastOperator
+				m.currentState = stateWaitingSecondValue
+
+				// Remove result line and second value line from history
+				if len(m.history) >= 2 {
+					m.history = m.history[:len(m.history)-2]
+				} else if len(m.history) == 1 {
+					m.history = m.history[:len(m.history)-1]
+				}
+
+				// Clear saved state
+				m.lastFirstValue = ""
+				m.lastOperator = ""
+				m.lastSecondValue = ""
 			}
 			return m, nil
 		case "enter":
@@ -97,6 +119,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				result := m.calculate()
 				m.history = append(m.history, m.prompt+" "+m.input)
 				m.history = append(m.history, "= "+result)
+
+				// Save state for backspace undo
+				m.lastFirstValue = m.firstValue
+				m.lastOperator = m.operator
+				m.lastSecondValue = m.input
 
 				// Reset for next calculation
 				m.prompt = ">"
@@ -180,6 +207,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					} else if char == "=" && m.input == "" {
 						// Show accumulated total when equals pressed without second value
 						m.history = append(m.history, "= "+m.firstValue)
+
+						// Save state for backspace undo
+						m.lastFirstValue = m.firstValue
+						m.lastOperator = m.operator
+						m.lastSecondValue = ""
+
 						m.prompt = ">"
 						m.input = ""
 						m.lastResult = m.firstValue
@@ -236,6 +269,12 @@ func (m *Model) completeCalculation(showResult bool, nextOperator string) {
 
 	if showResult {
 		m.history = append(m.history, "= "+result)
+
+		// Save state for backspace undo
+		m.lastFirstValue = m.firstValue
+		m.lastOperator = m.operator
+		m.lastSecondValue = m.input
+
 		m.prompt = ">"
 		m.input = ""
 		m.firstValue = ""
