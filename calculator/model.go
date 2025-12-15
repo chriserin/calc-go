@@ -193,6 +193,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					} else if isOperator(char) && m.input != "" {
 						// Chain calculation: calculate internally but don't show intermediate result
 						m.completeCalculation(false, char)
+					} else if char == "-" && (m.operator == "*" || m.operator == "/" || m.operator == "//") && m.input == "" {
+						// Start negative number at multiplication/division operator prompts
+						m.input += char
 					} else if isOperator(char) && m.input == "" {
 						// Change operator before entering second value
 						m.operator = char

@@ -325,6 +325,47 @@ func TestScenarioChangeOperator(t *testing.T) {
 	}
 }
 
+func TestScenarioMultiplyByNegative(t *testing.T) {
+	m := New()
+
+	// User enters '5' and hits enter
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// User enters '*'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'*'}})
+	m = updated.(Model)
+
+	if m.prompt != "*" {
+		t.Errorf("Expected prompt '*', got: %s", m.prompt)
+	}
+
+	// User enters '-3' and hits enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'-'}})
+	m = updated.(Model)
+
+	// Should have '-' in input, not change operator
+	if m.input != "-" {
+		t.Errorf("Expected input '-', got: %s", m.input)
+	}
+	if m.prompt != "*" {
+		t.Errorf("Expected prompt to remain '*', got: %s", m.prompt)
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'3'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Result should be -15
+	view := m.View()
+	if !strings.Contains(view, "-15") {
+		t.Errorf("Expected result '-15', got: %s", view)
+	}
+}
+
 func TestIsOperator(t *testing.T) {
 	tests := []struct {
 		input string

@@ -289,7 +289,7 @@ Feature: CLI Calculator
     When the user presses backspace
     Then they see the prompt change to `>` on the same line
 
-  Scenario: Multiply by a negative number
+  ✓ Scenario: Multiply by a negative number
     Given the calculator is running with a prompt `>`
     And the user has entered `5` and hit enter
     When the user enters `*`
