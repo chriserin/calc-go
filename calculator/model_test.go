@@ -440,3 +440,32 @@ func TestScenarioEqualsAfterSecondValue(t *testing.T) {
 		t.Errorf("Expected fourth line to have '>' prompt, got: %s", lines[3])
 	}
 }
+
+func TestScenarioInvalidCharacterAtValuePrompt(t *testing.T) {
+	m := New()
+
+	// User enters invalid character 'a'
+	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'a'}})
+	m = updated.(Model)
+
+	// Character should not be displayed in input
+	if m.input != "" {
+		t.Errorf("Expected input to be empty after invalid char, got: %s", m.input)
+	}
+
+	// Invalid indicator should be shown
+	if !m.showInvalidIndicator {
+		t.Error("Expected showInvalidIndicator to be true")
+	}
+
+	// View should show 'x' indicator
+	view := m.View()
+	if !strings.Contains(view, "x") {
+		t.Errorf("Expected 'x' indicator in view, got: %s", view)
+	}
+
+	// Should return a command to clear the indicator
+	if cmd == nil {
+		t.Error("Expected a command to clear indicator")
+	}
+}

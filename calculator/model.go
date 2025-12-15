@@ -3,6 +3,7 @@ package calculator
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -15,14 +16,17 @@ const (
 	stateWaitingSecondValue
 )
 
+type clearInvalidIndicatorMsg struct{}
+
 type Model struct {
-	prompt     string
-	input      string
-	history    []string
-	currentState state
-	firstValue string
-	operator   string
-	lastResult string
+	prompt               string
+	input                string
+	history              []string
+	currentState         state
+	firstValue           string
+	operator             string
+	lastResult           string
+	showInvalidIndicator bool
 }
 
 func New() Model {
@@ -39,6 +43,9 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case clearInvalidIndicatorMsg:
+		m.showInvalidIndicator = false
+		return m, nil
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "ctrl+c":
@@ -70,6 +77,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				char := msg.String()
 
 				if m.currentState == stateWaitingFirstValue {
+					// Clear invalid indicator on any valid input
+					if m.showInvalidIndicator && (isNumeric(char) || isOperator(char)) {
+						m.showInvalidIndicator = false
+					}
+
 					// Check if operator entered with input (auto-submit value)
 					if isOperator(char) && m.input != "" {
 						// Move current input to history and transition to operator state
@@ -88,6 +100,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					} else if isNumeric(char) {
 						// Accept numeric input
 						m.input += char
+					} else if !isOperator(char) && !isNumeric(char) {
+						// Invalid character - show indicator
+						m.showInvalidIndicator = true
+						return m, clearInvalidIndicatorAfter(2 * time.Second)
 					}
 				} else if m.currentState == stateWaitingOperator {
 					// Accept operator
@@ -131,6 +147,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func clearInvalidIndicatorAfter(duration time.Duration) tea.Cmd {
+	return tea.Tick(duration, func(t time.Time) tea.Msg {
+		return clearInvalidIndicatorMsg{}
+	})
+}
+
 func (m Model) View() string {
 	var output strings.Builder
 
@@ -141,6 +163,11 @@ func (m Model) View() string {
 
 	// Show current prompt and input
 	output.WriteString(m.prompt + " " + m.input)
+
+	// Show invalid character indicator
+	if m.showInvalidIndicator {
+		output.WriteString(" x")
+	}
 
 	return output.String()
 }
