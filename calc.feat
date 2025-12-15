@@ -225,35 +225,35 @@ Feature: CLI Calculator
     Then they see the result `1,500` on the next line
     And they see the prompt `>` on the following line
 
-  Scenario: Invalid comma after decimal point
+  ✓ Scenario: Invalid comma after decimal point
     Given the calculator is running with a prompt `>`
     And the user has entered `5.5`
     When the user enters `,`
     Then they see the invalid character indicator
 
-  Scenario: Invalid comma at start of number
+  ✓ Scenario: Invalid comma at start of number
     Given the calculator is running with a prompt `>`
     When the user enters `,`
     Then they see the invalid character indicator
 
-  Scenario: Invalid consecutive commas
+  ✓ Scenario: Invalid consecutive commas
     Given the calculator is running with a prompt `>`
     And the user has entered `1,`
     When the user enters `,`
     Then they see the invalid character indicator
 
-  Scenario: Valid second comma after 3 digits
+  ✓ Scenario: Valid second comma after 3 digits
     Given the calculator is running with a prompt `>`
     When the user enters `1,000,000` and hits enter
     Then they see the prompt move to the next line
 
-  Scenario: Invalid second comma with fewer than 3 digits
+  ✓ Scenario: Invalid second comma with fewer than 3 digits
     Given the calculator is running with a prompt `>`
     And the user has entered `1,00`
     When the user enters `,`
     Then they see the invalid character indicator
 
-  Scenario: Invalid second comma with more than 3 digits
+  ✓ Scenario: Invalid second comma with more than 3 digits
     Given the calculator is running with a prompt `>`
     And the user has entered `1,0000`
     When the user enters `,`
