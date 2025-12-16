@@ -1602,3 +1602,54 @@ func TestScenarioTrailingDecimalPointWithOperator(t *testing.T) {
 		t.Errorf("Expected prompt '+', got: %s", m.prompt)
 	}
 }
+
+func TestScenarioCommaToggleAfterResult(t *testing.T) {
+	m := New()
+
+	// User calculates 1000 + 500 = 1500 (without commas)
+	// Enter '1000'
+	for _, r := range []rune{'1', '0', '0', '0'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Enter '+'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// Enter '500'
+	for _, r := range []rune{'5', '0', '0'} {
+		updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = updated.(Model)
+	}
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Should have result '1500' (no commas)
+	view := m.View()
+	if !strings.Contains(view, "= 1500") {
+		t.Errorf("Expected '= 1500' in view, got: %s", view)
+	}
+
+	// User presses comma to toggle to show commas
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{','}})
+	m = updated.(Model)
+
+	// Should now show '= 1,500' (with commas)
+	view = m.View()
+	if !strings.Contains(view, "= 1,500") {
+		t.Errorf("Expected '= 1,500' in view after first toggle, got: %s", view)
+	}
+
+	// User presses comma again to toggle back
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{','}})
+	m = updated.(Model)
+
+	// Should now show '= 1500' (no commas)
+	view = m.View()
+	if !strings.Contains(view, "= 1500") {
+		t.Errorf("Expected '= 1500' in view after second toggle, got: %s", view)
+	}
+}

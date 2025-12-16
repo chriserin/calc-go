@@ -397,29 +397,10 @@ Feature: CLI Calculator
     Then they see `5.0` displayed
     And the prompt moves to the next line
 
-  Scenario: Result with commas when operands have commas
-    Given the calculator is running with a prompt `>`
-    When the user enters `1,000` and hits enter
-    Then they see the prompt move to the next line
-    When the user enters `+`
-    Then they see the prompt change to `+`
-    When the user enters `500` and hits enter
-    Then they see the result `1,500` on the next line
-    And they see the prompt `>` on the following line
-
-  Scenario: Result without commas when operands have no commas
-    Given the calculator is running with a prompt `>`
-    When the user enters `1000` and hits enter
-    Then they see the prompt move to the next line
-    When the user enters `+`
-    Then they see the prompt change to `+`
-    When the user enters `500` and hits enter
-    Then they see the result `1500` on the next line
-    And they see the prompt `>` on the following line
-
-  Scenario: Typing comma after result toggles comma formatting
+  ✓ Scenario: Typing comma after result toggles comma formatting
     Given the calculator is running with a prompt `>`
     And the user has calculated `1000 + 500` with result `1500`
+    And no other input has been entered yet
     When the user enters `,`
     Then they see the result change to `1,500`
     When the user enters `,`

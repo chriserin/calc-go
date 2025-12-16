@@ -33,6 +33,7 @@ type Model struct {
 	firstValue           string
 	operator             string
 	lastResult           string
+	lastResultWithCommas bool
 	lastFirstValue       string
 	lastOperator         string
 	lastSecondValue      string
@@ -157,6 +158,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.firstValue = ""
 				m.operator = ""
 				m.lastResult = result
+				// Track whether result has commas
+				m.lastResultWithCommas = strings.Contains(m.lastFirstValue, ",") || strings.Contains(m.lastSecondValue, ",")
 				m.currentState = stateWaitingFirstValue
 			}
 			return m, nil
@@ -206,6 +209,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						}
 					} else if isDecimalPoint(char) {
 						return m.handleDecimalPoint()
+					} else if isComma(char) && m.input == "" && m.lastResult != "" {
+						// Toggle comma formatting in the last result
+						return m.toggleResultCommas()
 					} else if isComma(char) && canAcceptComma(m.input) {
 						// Accept comma as thousands separator
 						m.input += char
@@ -254,6 +260,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.prompt = ">"
 						m.input = ""
 						m.lastResult = m.firstValue
+						// Track whether result has commas
+						m.lastResultWithCommas = strings.Contains(m.firstValue, ",")
 						m.firstValue = ""
 						m.operator = ""
 						m.currentState = stateWaitingFirstValue
@@ -336,6 +344,8 @@ func (m *Model) completeCalculation(showResult bool, nextOperator string) {
 		m.firstValue = ""
 		m.operator = ""
 		m.lastResult = result
+		// Track whether result has commas
+		m.lastResultWithCommas = strings.Contains(m.lastFirstValue, ",") || strings.Contains(m.lastSecondValue, ",")
 		m.currentState = stateWaitingFirstValue
 	} else {
 		m.firstValue = result
@@ -601,4 +611,39 @@ func normalizeInput(input string) string {
 		return input + "0"
 	}
 	return input
+}
+
+// toggleResultCommas toggles comma formatting in the last result
+func (m *Model) toggleResultCommas() (Model, tea.Cmd) {
+	if m.lastResult == "" || len(m.history) == 0 {
+		return *m, nil
+	}
+
+	// Toggle the comma flag
+	m.lastResultWithCommas = !m.lastResultWithCommas
+
+	// Parse the last result to get the Number
+	num, err := ParseNumber(m.lastResult)
+	if err != nil {
+		return *m, nil
+	}
+
+	// Get decimal places from the original result
+	decimalPlaces := countDecimalPlaces(m.lastResult)
+
+	// Reformat with the new comma setting
+	newResult := formatNumber(num, m.lastResultWithCommas, decimalPlaces)
+
+	// Update lastResult
+	m.lastResult = newResult
+
+	// Find and update the last result line in history (starts with "= ")
+	for i := len(m.history) - 1; i >= 0; i-- {
+		if strings.HasPrefix(m.history[i], "= ") {
+			m.history[i] = "= " + newResult
+			break
+		}
+	}
+
+	return *m, nil
 }
