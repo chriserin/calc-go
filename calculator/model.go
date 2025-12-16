@@ -340,7 +340,12 @@ func (m *Model) completeCalculation(showResult bool, nextOperator string) {
 // handleDecimalPoint handles decimal point input
 func (m *Model) handleDecimalPoint() (Model, tea.Cmd) {
 	if canAcceptDecimalPoint(m.input) {
-		m.input += "."
+		// Auto-convert leading decimal point to "0."
+		if m.input == "" {
+			m.input = "0."
+		} else {
+			m.input += "."
+		}
 		return *m, nil
 	}
 	// Second decimal point - show invalid indicator

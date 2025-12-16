@@ -1527,3 +1527,25 @@ func TestScenarioTotalValuesAfterOperatorPrompt(t *testing.T) {
 		t.Errorf("Expected prompt '>', got: %s", m.prompt)
 	}
 }
+
+func TestScenarioLeadingDecimalPointAutoConversion(t *testing.T) {
+	m := New()
+
+	// User enters '.' as first character
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'.'}})
+	m = updated.(Model)
+
+	// Should auto-convert to '0.'
+	if m.input != "0." {
+		t.Errorf("Expected input '0.', got: %s", m.input)
+	}
+
+	// User enters '5'
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+
+	// Should now be '0.5'
+	if m.input != "0.5" {
+		t.Errorf("Expected input '0.5', got: %s", m.input)
+	}
+}

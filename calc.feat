@@ -386,7 +386,7 @@ Feature: CLI Calculator
     When the user presses backspace
     Then they see the prompt change to `>` on the same line
 
-  Scenario: Starting with decimal point auto-converts to leading zero
+  ✓ Scenario: Starting with decimal point auto-converts to leading zero
     Given the calculator is running with a prompt `>`
     When the user enters `.5`
     Then they see `0.5` displayed
