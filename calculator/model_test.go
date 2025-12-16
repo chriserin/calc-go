@@ -1549,3 +1549,56 @@ func TestScenarioLeadingDecimalPointAutoConversion(t *testing.T) {
 		t.Errorf("Expected input '0.5', got: %s", m.input)
 	}
 }
+
+func TestScenarioTrailingDecimalPointConversion(t *testing.T) {
+	m := New()
+
+	// User enters '5.'
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'.'}})
+	m = updated.(Model)
+
+	// Input should be '5.'
+	if m.input != "5." {
+		t.Errorf("Expected input '5.', got: %s", m.input)
+	}
+
+	// User hits enter
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+
+	// Should have converted to '5.0' in history
+	view := m.View()
+	if !strings.Contains(view, "> 5.0") {
+		t.Errorf("Expected '> 5.0' in view, got: %s", view)
+	}
+
+	// Should be at operator prompt
+	if m.currentState != stateWaitingOperator {
+		t.Errorf("Expected stateWaitingOperator, got: %v", m.currentState)
+	}
+}
+
+func TestScenarioTrailingDecimalPointWithOperator(t *testing.T) {
+	m := New()
+
+	// User enters '5.' and then '+' (auto-submit)
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'5'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'.'}})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	m = updated.(Model)
+
+	// Should have converted to '5.0' in history
+	view := m.View()
+	if !strings.Contains(view, "> 5.0") {
+		t.Errorf("Expected '> 5.0' in view, got: %s", view)
+	}
+
+	// Should be at '+' prompt
+	if m.prompt != "+" {
+		t.Errorf("Expected prompt '+', got: %s", m.prompt)
+	}
+}

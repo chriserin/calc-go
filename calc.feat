@@ -391,9 +391,9 @@ Feature: CLI Calculator
     When the user enters `.5`
     Then they see `0.5` displayed
 
-  Scenario: Decimal point followed by enter converts to trailing zero
+  ✓ Scenario: Decimal point followed by enter converts to trailing zero
     Given the calculator is running with a prompt `>`
-    When the user enters `5.` and hits enter
+    When the user enters `5.` and hits enter (or operator)
     Then they see `5.0` displayed
     And the prompt moves to the next line
 

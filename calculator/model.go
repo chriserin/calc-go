@@ -123,12 +123,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		case "enter":
 			if m.currentState == stateWaitingFirstValue && m.input != "" {
+				// Normalize input (convert trailing "." to ".0")
+				m.input = normalizeInput(m.input)
 				// Move to waiting for operator
 				m.history = append(m.history, m.prompt+" "+m.input)
 				m.firstValue = m.input
 				m.input = ""
 				m.currentState = stateWaitingOperator
 			} else if m.currentState == stateWaitingSecondValue && m.input != "" {
+				// Normalize input (convert trailing "." to ".0")
+				m.input = normalizeInput(m.input)
 				// Check for division by zero
 				if (m.operator == "/" || m.operator == "//") && m.input == "0" {
 					// Show error and stay in current state
@@ -172,6 +176,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						m.input += char
 					} else if isOperator(char) && m.input != "" {
 						// Check if operator entered with input (auto-submit value)
+						// Normalize input (convert trailing "." to ".0")
+						m.input = normalizeInput(m.input)
 						// Move current input to history and transition to operator state
 						m.history = append(m.history, m.prompt+" "+m.input)
 						m.firstValue = m.input
@@ -312,6 +318,8 @@ func clearInputHighlightAfter(duration time.Duration) tea.Cmd {
 // If showResult is true, adds result line to history and resets to initial state
 // If showResult is false, continues chaining with the result as new firstValue
 func (m *Model) completeCalculation(showResult bool, nextOperator string) {
+	// Normalize input (convert trailing "." to ".0")
+	m.input = normalizeInput(m.input)
 	result := m.calculate()
 	m.history = append(m.history, m.prompt+" "+m.input)
 
@@ -585,4 +593,12 @@ func addCommas(s string) string {
 		return intPart + "." + parts[1]
 	}
 	return intPart
+}
+
+// normalizeInput converts trailing decimal point to ".0"
+func normalizeInput(input string) string {
+	if strings.HasSuffix(input, ".") {
+		return input + "0"
+	}
+	return input
 }
